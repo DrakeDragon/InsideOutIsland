@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07040f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Inside Out Island</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#07040f;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;touch-action:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%}
+#ui{position:fixed;inset:0;pointer-events:none;zoom:var(--ts,1)}
+#sa{position:fixed;top:0;left:0;width:1px;visibility:hidden;padding-top:env(safe-area-inset-top)}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));pointer-events:auto;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.scr:not(.sc):not(.ov):not(.top){background:linear-gradient(rgba(6,2,16,.58),rgba(6,2,16,.4) 55%,rgba(6,2,16,.62))}
+.scr button:not(.big){background:rgba(10,6,34,.78);border-color:rgba(255,255,255,.38);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.scr .tag,.scr .wal,.scr .small{text-shadow:0 1px 4px rgba(0,0,0,.85)}
+.scr.ov{background:rgba(6,2,16,.8);backdrop-filter:blur(3px)}
+.scr.top{background:rgba(6,2,16,.86);backdrop-filter:blur(3px)}
+.in{margin:auto;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px;align-items:center}
+.logo{font-weight:900;font-size:clamp(44px,13vw,78px);line-height:.88;text-align:center;letter-spacing:2px;background:linear-gradient(90deg,#27f3ff,#ff3df0);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(255,61,240,.45))}
+.logo small{display:block;font-size:.4em;letter-spacing:.55em;margin-top:8px;padding-left:.55em}
+.tag{opacity:.75;font-size:14px;letter-spacing:.08em;margin-bottom:8px;text-align:center}
+button{font:inherit;color:#fff;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.09);border-radius:14px;padding:12px 16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35}
+.btn{width:100%;font-size:17px}
+.btn.big{background:linear-gradient(90deg,#00cfe0,#ff2fe0);border:0;font-size:24px;padding:17px 18px;letter-spacing:.12em;box-shadow:0 0 22px rgba(255,47,224,.35)}
+.btn em{font-style:normal;font-weight:500;opacity:.7;font-size:13px;margin-left:8px}
+.row{display:flex;gap:8px;width:100%}
+.row button{flex:1;padding:12px 4px;font-size:13px}
+.hdr{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:520px;margin:0 auto 6px;gap:8px}
+.hdr h2{margin:0;font-size:20px;letter-spacing:.06em;text-align:center;flex:1;min-width:0;line-height:1.1;overflow-wrap:anywhere}
+.hdr .back,.hdr .wal{flex:none;white-space:nowrap}
+.back{padding:9px 12px;font-size:14px}
+.wal{font-weight:800;color:#7ff6ff;white-space:nowrap}
+.card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-left:6px solid var(--c);padding:12px 14px}
+.card .nm{font-size:17px;font-weight:800}
+.card .sb{font-size:12px;opacity:.7;font-weight:500;margin-top:2px}
+.card .rt{margin-left:auto;text-align:right;font-size:13px;color:#ffe27a;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%}
+.lv{padding:10px 0;font-size:18px;line-height:1.1}
+.lv small{display:block;font-size:11px;color:#ffe27a;margin-top:3px;letter-spacing:1px}
+.lv.boss{border-color:#ffd24a;background:rgba(255,210,74,.14)}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}
+.sk{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;font-size:13px}
+.sk.sel{border-color:#27f3ff;box-shadow:0 0 14px rgba(39,243,255,.5)}
+.dot{width:38px;height:38px;border-radius:12px 12px 8px 8px;border:2px solid rgba(255,255,255,.6)}
+.rb{background:linear-gradient(135deg,#f0f,#0ff,#ff0,#f0f);background-size:300% 300%;animation:rb 2s linear infinite}
+@keyframes rb{to{background-position:300% 300%}}
+.up{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15)}
+.up .t{flex:1;text-align:left}.up .t b{font-size:16px}.up .t div{font-size:12px;opacity:.75;margin-top:2px}
+.pips{display:flex;gap:4px;margin-top:6px}.pips i{width:16px;height:6px;border-radius:3px;background:rgba(255,255,255,.2)}.pips i.on{background:linear-gradient(90deg,#27f3ff,#ff3df0)}
+.up button{min-width:84px;padding:10px 8px;font-size:14px}
+.ac{display:flex;gap:10px;align-items:center;width:100%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+.ac.on{background:rgba(39,243,255,.14);border:1px solid rgba(39,243,255,.5)}
+.ac b{display:block;font-size:15px}.ac span{font-size:12px;opacity:.75}.ac .ic{font-size:22px;width:30px;text-align:center}
+.stars{font-size:46px;letter-spacing:6px;color:#ffd24a;text-shadow:0 0 18px rgba(255,210,74,.6)}
+.stars i{font-style:normal;display:inline-block;animation:pop .5s both}.stars i:nth-child(2){animation-delay:.18s}.stars i:nth-child(3){animation-delay:.36s}
+.stars i.off{color:rgba(255,255,255,.2);text-shadow:none}
+@keyframes pop{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1)}}
+h1,h3{margin:0}
+.big2{font-size:34px;font-weight:900;letter-spacing:.08em}
+.stat{display:flex;justify-content:space-between;width:100%;max-width:340px;font-size:16px;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.stat b{color:#7ff6ff}
+.tg{display:flex;justify-content:space-between;align-items:center;width:100%;font-size:16px}
+.tg button{min-width:78px;padding:8px}
+.tg button.on{background:linear-gradient(90deg,#00cfe0,#ff2fe0);border:0}
+#turnBtn{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));width:74px;height:74px;border-radius:50%;padding:0;display:none;align-items:center;justify-content:center;font-size:13px;letter-spacing:.06em;border:0;background:conic-gradient(#ff3df0 calc(var(--p,0)*1%),rgba(255,255,255,.14) 0);box-shadow:0 0 14px rgba(255,61,240,.3);z-index:2}
+#turnBtn b{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;background:#150a2a}
+#turnBtn.rdy{box-shadow:0 0 26px #ff3df0,0 0 8px #fff;animation:tp .7s infinite alternate}@keyframes tp{to{transform:scale(1.1)}}
+.lv.fr{border-color:#ffe27a}
+#pauseBtn{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;width:44px;height:44px;border-radius:50%;padding:0;font-size:14px;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);z-index:5}
+#toasts{position:fixed;top:max(60px,calc(env(safe-area-inset-top) + 50px));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:9}
+.toast{background:rgba(10,4,24,.9);border:1.5px solid #ff3df0;border-radius:12px;padding:8px 14px;font-weight:700;font-size:14px;box-shadow:0 0 16px rgba(255,61,240,.5);animation:ti .3s both}
+@keyframes ti{from{transform:translateY(-14px);opacity:0}}
+.xpb{width:60%;max-width:260px;height:6px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.xpb i{display:block;height:100%;background:linear-gradient(90deg,#27f3ff,#ff3df0)}.bd{background:#ff3df0;border-radius:8px;padding:1px 6px;font-size:11px;margin-left:4px}
+.small{font-size:12px;opacity:.65;text-align:center}
+.scr.sc{justify-content:flex-end;background:linear-gradient(transparent 45%,rgba(6,2,16,.78))}
+.tap{position:absolute;inset:0}
+.skipb{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:3;padding:8px 12px;font-size:12px;background:rgba(0,0,0,.45)}
+.dlg{position:relative;z-index:2;pointer-events:none;width:100%;max-width:580px;min-height:132px;margin-bottom:max(6px,env(safe-area-inset-bottom));border-radius:18px;background:rgba(10,4,24,.93);border:1.5px solid var(--c);box-shadow:0 0 22px rgba(0,0,0,.6);padding:14px;display:flex;gap:12px;text-align:left}
+.dlg.nar{justify-content:center;text-align:center;font-style:italic}.dlg.nar .dt{color:#dde}
+.dlg .pt{flex:none;width:64px;height:64px;display:flex;align-items:center;justify-content:center}.dlg .em{font-size:48px;line-height:1}
+.dn{font-weight:900;letter-spacing:.1em;font-size:12px;color:var(--c)}.dt{font-size:17px;line-height:1.42;margin-top:4px;min-height:72px}
+.arw{position:absolute;right:16px;bottom:8px;opacity:0;color:var(--c);animation:bl 1s infinite}@keyframes bl{50%{transform:translateY(3px)}}
+.cx{width:100%;border-left:5px solid var(--c);background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;text-align:left}.cx b{font-size:16px}.cx .cl{font-size:12.5px;opacity:.85;margin-top:5px;line-height:1.35}.cx .fr{opacity:.7;font-style:italic}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<button id="turnBtn" aria-label="Turn"><b>TURN</b></button>
+<div id="ui"></div>
+<button id="pauseBtn" aria-label="Pause">&#10074;&#10074;</button>
+<div id="toasts"></div>
+<div id="sa"></div>
+<script>
+(()=>{
+'use strict';
+const $=s=>document.querySelector(s);
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
+const cv=$('#c'),cx=cv.getContext('2d'),ui=$('#ui'),pb=$('#pauseBtn'),sa=$('#sa'),tb=$('#turnBtn');
+let W=800,H=600,DPR=1,S=1,SAT=0,TT=0;
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2.5);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);S=Math.max(.45,Math.min(W,H)/520);SAT=sa.offsetHeight||0}
+window.addEventListener('resize',resize);resize();
+
+/* ---------- SAVE ---------- */
+const KEY='inside-out-island-v3',KEY1='inside-out-island-v2',KEY0='inside-out-island-v1';
+function defSave(){return{shards:0,stars:{},best:{},endless:0,dly:{date:'',best:0,done:0},up:{core:0,charge:0,magnet:0,shell:0,lucky:0,phase:0,siphon:0,feverfuel:0,fevertime:0,wind:0,heart:0,pro:0,bank:0,slots:0,turn:0},skins:[0],skin:0,ach:{},st:{runs:0,flips:0,shards:0,close:0,meters:0,deaths:0,levels:0,pads:0,x6:0,daily:0,bought:0,fevers:0,perks:0,revives:0,spins:0,missions:0,crowns:0,perfect:0},set:{sfx:1,music:1,vib:1,fx:1,ts:1},dl:{last:'',streak:0},xp:0,mis:{date:'',list:[],bonus:0},wheel:{last:''},crown:{},seen:{},frag:{},relic:{own:[],eq:[]},end:0,mast:{}}}
+function loadSave(){const d=defSave();try{let raw=localStorage.getItem(KEY),mig=0;if(!raw){raw=localStorage.getItem(KEY1)||localStorage.getItem(KEY0);mig=1}const j=JSON.parse(raw||'null');if(j&&mig){for(const k of ['stars','best','crown','frag','frags','mast','seen','end'])delete j[k]}if(j&&typeof j==='object'){for(const k in d){if(j[k]===undefined)continue;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=Object.assign(d[k],j[k]);else d[k]=j[k]}}}catch(e){}return d}
+let save=loadSave();
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
+function ymd(dt){dt=dt||new Date();return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0')}
+
+/* ---------- AUDIO ---------- */
+let AC=null,master,sfxGain,musicGain;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.85;master.connect(AC.destination);sfxGain=AC.createGain();sfxGain.gain.value=.55;sfxGain.connect(master);musicGain=AC.createGain();musicGain.gain.value=.2;musicGain.connect(master)}catch(e){AC=null}}
+function tone(f,d,type,vol,slide){if(!AC)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(vol||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(sfxGain);o.start(t);o.stop(t+d+.03)}
+const SFX={flip(l){tone(l?330:520,.13,'square',.16,l?-170:240)},deny(){tone(120,.12,'sawtooth',.14,-40)},coin(p){tone(780+Math.min(p,10)*55,.09,'triangle',.2,300)},close(){tone(900,.1,'square',.14,500);setTimeout(()=>tone(1300,.12,'square',.14,300),70)},hit(){tone(180,.3,'sawtooth',.28,-140)},shield(){tone(500,.25,'triangle',.22,-300)},pow(){[600,800,1000].forEach((f,i)=>setTimeout(()=>tone(f,.12,'triangle',.2,0),i*60))},die(){tone(260,.6,'sawtooth',.28,-220)},win(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.2,'square',.18,0),i*110))},pad(){tone(400,.15,'triangle',.2,700)},ui(){tone(620,.05,'square',.08,0)},realm(){[392,523,659].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.2,0),i*90))}};
+function sfx(n,a){if(AC&&save.set.sfx&&SFX[n])SFX[n](a)}
+const SC=[0,3,5,7,10,12,15,17,19,22],SCS=[[0,3,5,7,10,12,15,17,19,22],[0,2,4,7,9,12,14,16,19,21],[0,2,3,7,8,12,14,15,19,20]];let mSet=0;const BASS=[0,0,7,0,5,5,3,7],ARP=[0,2,4,2,5,4,7,4,0,3,5,3,6,5,8,5];
+let mT=null,mNext=0,mStep=0,mRoot=196;
+function mNote(f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+d+.03)}
+function mPlay(s,t){const f=n=>mRoot*Math.pow(2,n/12);if(s%2===0)mNote(f(BASS[(s>>1)%8]-12),t,.2,'sawtooth',.45);mNote(f(SCS[mSet][ARP[s%16]%10]),t,.12,'triangle',.26)}
+function mTick(){if(!AC)return;const bpm=136+(G&&G.re?((G.re.i||0)%4)*4:0)+(G?clamp((G.v||200)-200,0,220)*.1:0),spb=60/bpm/2;while(mNext<AC.currentTime+.25){mPlay(mStep,mNext);mNext+=spb;mStep++}}
+function musicOn(root){mRoot=root;if(!AC||!save.set.music||mT)return;mNext=AC.currentTime+.08;mStep=0;mT=setInterval(mTick,60)}
+function musicOff(){if(mT){clearInterval(mT);mT=null}}
+function vib(ms){if(save.set.vib&&navigator.vibrate){try{navigator.vibrate(ms)}catch(e){}}}
+
+/* ---------- DATA ---------- */
+const BAND=64,SPK=30,BLK=54;
+const BASE={mm:100,cost:25,regen:34};
+const STORY={
+prologue:[
+"n|Every island has an outside. It's the part you see: sunshine, orchards, someone waving.",
+"n|Every island also has an inside. Nobody talks about the inside. Not since the Mending.",
+"m|...Oh good, you're awake. I was starting to worry I'd have to give the eulogy. (I'd have been great at it.)",
+"p|...?",
+"m|I'm Mote. I'm a light. You're Pip. You're a Turner. Don't ask what that means. I only remember the first two parts of that sentence.",
+"p|!",
+"m|Right. Show-off. One tap and the world flips: outside to inside, inside to out. Everyone here thinks the world only has one side, Pip. You and I know better.",
+"n|Far across the Hush, a silver needle stopped mid-stitch. Something had felt the first thread pull."],
+bonus:{
+rush:["k|{k} has hidden a vault of shards in the wind. Grab them all. For once, flipping is free!","m|Free flips? Pip, this is a party with a currency."],
+gauntlet:["k|{k} has strung a gauntlet of thorns and thread. Think of it as... aggressive hospitality.","m|Do not think about the word 'aggressive', Pip. Just flip."],
+rhythm:["k|{k} has set a tempo. Flip on every beat and the island will hum along.","m|Pip, it's a heartbeat. Whose, I'd rather not say yet."],
+phantom:["k|{k} has hung mirages across the island. Half of them are real. Half aren't. Good luck!","m|I'm going to need you to trust your eyes. And then doubt them. Repeatedly."]},
+bonusN:{rush:"Shard Storm",gauntlet:"Thread Gauntlet",rhythm:"Heartbeat Run",phantom:"Mirage Maze"},
+bonusD:{rush:"Free flips. Grab every shard.",gauntlet:"Relentless zig-zags. No shards. Survive.",rhythm:"Flip on every beat. Free flips.",phantom:"Decoys and fog everywhere."},
+seam:[
+"n|Odile holds out her silver needle. Between its point and the open sky, the whole archipelago waits.",
+"o|I can mend it all again. No more pain. No more missing her. Just a long, gentle hush.",
+"o|Or we leave it open. And we feel all of it. The grief, and the love it's made of. They were always one thread.",
+"m|Pip... whatever you choose, I'm with you. I'm a light. It's my one job."],
+endA:[
+"p|*nods, slowly*",
+"o|Then rest, little stitch. Rest, all of you.",
+"n|The needle moved. Island by island, the insides closed like eyes, softly, with a sound like a sigh.",
+"n|The Hush turned the color of warm milk. The islands woke up cheerful and could not say why.",
+"n|On Meadowmere a woman set out one cup of tea, and smiled, and could not remember why that felt like a small mistake.",
+"n|Far away, on a windowsill, a very small lantern glowed and hummed a song it could not place.",
+"m|I remember everything... except the important parts.",
+"n|Some things you can sew shut. But a stitch is only ever a promise that someone will come back and look."],
+endB:[
+"p|*shakes head, takes the needle, and gently puts it down*",
+"o|Then we leave it open. ...Oh. Oh, it hurts. It hurts so much. And it's so warm.",
+"n|The Hush turned the color of morning. One by one the islands unfolded, and the people who lived on their insides stepped outside.",
+"n|Granny Burrow set a fifth chair. Saffi laughed so hard she cried. Captain Brine rang every ferry bell at once.",
+"n|DJ Halo finished the song. Dorrin wound nothing. Sporelle opened her library to the whole sea. Zephyr landed and stayed landed.",
+"n|Old Willow counted her lanterns out loud. Facet stopped calculating. Quill delivered the last letter. Sir Gallow took off his helmet and wept into it.",
+"o|Pip... there's an envelope in your hands. You never opened it.",
+"n|Pip held it out. Odile unfolded the crayon page with shaking fingers.",
+"w|Dear Mama, I made you a thing. It's called Pip. It's the part of me that stays. Whenever you miss me, turn it inside out. You'll find me there. Love, W.",
+"o|...Come here. Come here, my darling stitch.",
+"n|Pip, who had never had an inside until that moment, hugged back. And somewhere above the open Hush, a red kite caught the wind."]
+};
+const ISL=[
+{n:"Meadowmere",sub:"Where it all begins",gim:[],amb:"petal",root:196,land:"windmill",en:"thorn",enN:"Thornling",enD:"Hedge-bushes that hold grudges, and thorns.",bonus:"rush",secN:"The Orchard Inside",
+ intro:["A calm little island... for now.","TAP to flip it inside-out.","Red hazards hurt on YOUR side. Flip to dodge!"],
+ pal:{sk1:"#5ec8ff",sk2:"#d7f6ff",hill:"#4fbf6a",top:"#6bff7a",b1:"#6b4a2e",b2:"#3d2a1a",inn:"#a56bff",c1:"#1a0f33",c2:"#3a1d66",cave:"#2a1650",haz:"#ff4a6a",hz2:"#ffd0d8",acc:"#6bff7a"},
+ keeper:{n:"Granny Burrow",e:"🐹",c:"#e8a860",d:"Runs the orchard and insists everything is fine. It is not fine."},
+ boss:{n:"The Hedge Warden",e:"🌳",d:"A hedge-knight pruned into the shape of a very polite wall."},
+ relic:{n:"Granny's Teacup",d:"Combos last twice as long.",perk:"keep"},
+ story:{
+ in:["k|Welcome, welcome! Tea? Everything's perfectly fine here. Nothing wrong at all. Don't look at the orchard.","m|She said 'don't look' like someone who has looked a lot.","k|My Tobbin's only away. Sailing! He writes. ...I'll find the letters. Somewhere.","m|Pip. Her kitchen has four chairs. She only set out one cup.","p|...","k|Mind the Hedge Warden, dear. He keeps the orchard shut. For our own good! Everything's fine."],
+ mid:["m|Have you noticed the hedges? They're all trimmed into the same shape. A small boy in a big hat.","k|Folk say I should let them grow. I just... keep making them nicer."],
+ pre:["b|FINE. IT IS FINE. THE ORCHARD IS FINE. THERE IS NOTHING INSIDE THE ORCHARD.","m|Ah. Denial, with hedge clippers. Classic."],
+ post:["n|Pip turned the island gently, the way you turn a sleeping child.","fx|invert","n|Inside the orchard stood a crooked little boat, half-built, sawdust still on the floor.","k|He was going to sail to the Dunes. He was nine. I told him we'd finish it together. Then the Unraveling came, and I... stopped. Everything. It was easier to say he was only away.","m|Easier isn't the same as fine.","k|No. ...No, it isn't.","k|Take this. It's the cup I never put away. Tea is better with company, Pip. Even company that doesn't know how to talk.","p|*sits on the fourth chair*","n|Granny Burrow set out a second cup. Then, after a long time, a third.","n|Beyond the horizon, a silver thread tugged west, toward the Dunes."]},
+ frags:["A boat plank carved TOBBIN, with a little extra sky.","A teacup with four chips, one for each year since he left.","A crayon drawing taped inside the pantry door: a sun with a face. Signed, in small letters: W."],
+ sec:["n|Behind the pantry, a second kitchen: warm, crowded, loud with laughter.","k|He'd have loved this. Every chair full. Every cup poured.","m|He did love it, Granny. That part never left."]},
+{n:"Cinder Dunes",sub:"Sandstorm surges",gim:["surge"],amb:"ember",root:220,land:"dunes",en:"scarab",enN:"Cinder Scarab",enD:"Beetles that carry a little of the old fire.",bonus:"gauntlet",secN:"The Glass Market",
+ intro:["Sandstorms hit the island.","SURGES: the island speeds up in bursts.","Watch the dust. Stay sharp."],
+ pal:{sk1:"#ff9a3c",sk2:"#ffe2a8",hill:"#d9823a",top:"#ffd36b",b1:"#8c4a1f",b2:"#4a230d",inn:"#ff7a3c",c1:"#2a0a05",c2:"#6a1a0a",cave:"#4a1208",haz:"#ff2f2f",hz2:"#ffb3a0",acc:"#ffb347"},
+ keeper:{n:"Saffi the Trader",e:"🦊",c:"#ff9a3c",d:"Keeps a ledger of every debt and grudge. Mostly grudges."},
+ boss:{n:"The Sandglass Wyrm",e:"🐍",d:"A dune-serpent that swallowed the desert's grief to keep it from spreading."},
+ relic:{n:"Saffi's Compass",d:"Shard pickup reach +70.",perk:"magn"},
+ story:{
+ in:["k|Don't touch the cart. Don't touch the goods. Don't touch ME. See that sun? That's not weather. That's grudge.","m|She's... warm.","k|Somebody sealed the Inside of my dunes and called it MENDING. My caravan went in for water. Nobody came out. Nobody even said sorry!","p|...","k|You turn islands? Fine. Turn mine. And if you ever find the ones who sealed it, tell them Saffi has a LIST."],
+ mid:["m|She keeps a ledger of every unpaid debt, Pip. All the names are the caravan's. She underlined them. Twice."],
+ pre:["b|I HELD THE SAND SO NO ONE ELSE WOULD FALL IN. NO ONE THANKED ME. NO ONE EVER THANKS THE WALL.","m|The Guardian is angry for a very sad reason. Let's try not to be a wall about it."],
+ post:["n|The dunes slid inward like a held breath finally let go.","fx|invert","n|Under the sand lay a city of glass, frozen mid-market-day, every awning still up.","k|...They didn't leave me. The Wyrm kept them safe in glass. They were waiting for water too.","k|I spent all that anger on whoever sealed it. But the Seamstress didn't take them, did she? The Unraveling did. She just closed the door on the room where it happened.","m|Pip? Why does that sound so familiar?","p|...","k|Take my compass. It always points to what you owe yourself. Turns out that's rest.","n|At the edge of the market, in glass, a small red kite hung perfectly still in the air."]},
+ frags:["Saffi's ledger page: 'Water, owed. Apology, owed. Goodbye, owed.'","A red kite frozen in glass, its tail curling mid-air.","A caravan bell, still warm. It rings once if you hold it."],
+ sec:["n|In the glass city the market day finally resumed: hundreds of tiny sunsets in every awning.","k|They're still haggling. Same prices, even! Ha!","m|Saffi, you're smiling.","k|I am NOT. ...A little."]},
+{n:"Frostline Reef",sub:"Fog and frozen flips",gim:["drain","fog"],amb:"snow",root:175,land:"iceberg",en:"icicle",enN:"Icicle Imp",enD:"Frost-sprites that say nothing and mean it.",bonus:"rhythm",secN:"The Bell Garden",
+ intro:["Cold seeps into your flip core.","FROZEN CORE: flip energy recharges slower.","FOG: the other side is hard to see."],
+ pal:{sk1:"#6fd0ff",sk2:"#eaffff",hill:"#9fdcf5",top:"#e8ffff",b1:"#4a7a9a",b2:"#23405a",inn:"#7ff0ff",c1:"#031a2e",c2:"#0a4a6a",cave:"#0d3a55",haz:"#ff5ad1",hz2:"#ffd0f4",acc:"#8ff6ff"},
+ keeper:{n:"Captain Brine",e:"🦭",c:"#8ff6ff",d:"A ferry captain who froze her boat, and her feelings, into the ice."},
+ boss:{n:"The Frozen Tide",e:"🐋",d:"A leviathan of still water. It does not fight. It simply waits for you to stop."},
+ relic:{n:"Brine's Lantern",d:"Flip energy recharges 30% faster.",perk:"regen"},
+ story:{
+ in:["k|Cold, isn't it? Good. Cold means nothing hurts. I've stopped feeling my fins. Marvelous.","m|She says that like a cheerful ghost.","k|I used to ferry folk between the islands. Hundreds. Then one day I put the boat in the ice. Why feel the waves, if the waves don't need me?","p|..."],
+ mid:["m|The ice is clear here, Pip. Look down. Your reflection is blinking slower than you are."],
+ pre:["b|...","b|...nothing. Nothing. Nothing. Rest now.","m|It's not even trying to fight us. That's worse."],
+ post:["n|Inside the reef the warmth rushed back, and with it, noise: gulls, laughter, a thousand ferry bells ringing at once.","fx|invert","k|Oh. OH. It all still hurts. Everything hurts. Hello, everything.","m|Is she okay?","k|Yes. That's what okay feels like, apparently. LOUD.","k|Take my lantern. It's lit by every passenger I ever carried. I thought I'd forgotten them. I'd only frozen them.","n|Among the bells a small voice laughed, pointing at the sky: 'Mama, look! A kite!'"]},
+ frags:["A ferry ticket, one-way, never punched.","A child's mitten frozen to the rail, knitted with a stitched heart.","The Captain's log: 'Day 400. Still cold. Still here. Still missing the noise.'"],
+ sec:["n|Beneath the ice, a garden of ferry bells chimed in the current.","k|Every bell is a passenger I carried. Listen. They're saying thanks.","m|They always were."]},
+{n:"Neon Metro",sub:"Flip pads everywhere",gim:["pads"],amb:"spark",root:233,land:"skyline",en:"glitch",enN:"Glitchbox",enD:"Broken signal given a body, still looping its last song.",bonus:"phantom",secN:"The Unfinished Song",
+ intro:["The city never sleeps.","CYAN pads flip you for free. Use them!","RED pads are traps. Dodge them!"],
+ pal:{sk1:"#1a0840",sk2:"#5a1a8a",hill:"#2a1060",top:"#27f3ff",b1:"#241048",b2:"#0f0524",inn:"#ff3df0",c1:"#080018",c2:"#240a44",cave:"#3a0f66",haz:"#ffe03d",hz2:"#fff7b0",acc:"#27f3ff"},
+ keeper:{n:"DJ Halo",e:"🕊️",c:"#ff3df0",d:"A pigeon who has not stopped playing music since the Mending."},
+ boss:{n:"The Last Train",e:"🚆",d:"A train that never stops, carrying nothing, going nowhere, very fast."},
+ relic:{n:"Halo's Headphones",d:"PERFECT flips add +3 combo.",perk:"perf"},
+ story:{
+ in:["k|WELCOME TO THE METRO, where the music never stops and neither do WE. Quiet? Never heard of it. Sounds scary.","m|She hasn't paused for breath since we arrived.","k|Pip! You flip! That's a MOVE! Bring that to the main stage! Keep it LOUD, keep it LIGHT, keep it...","m|Halo. When did you last sleep?","k|...Next song."],
+ mid:["m|Every screen in this city plays the same loop, Pip. A little red kite, flying left to right. Nobody's watching it."],
+ pre:["b|ALL ABOARD THE LAST TRAIN. NEXT STOP: NOWHERE. NO STOPPING. NO STOPPING. NO STOPPING.","m|Please, nobody say 'we're on a roll.'"],
+ post:["n|The Metro's lights finally dimmed. In the silence a distant station sign blinked: YOU ARE HERE.","fx|invert","k|It's... quiet. I forgot it could be. Underneath all the noise there's this one little song I wrote for someone, before the Unraveling.","k|I kept playing louder so I wouldn't have to finish it.","m|Do you want to finish it now?","k|...Maybe tomorrow. But I'll play it tomorrow. That's new.","k|Take my headphones. They block out everything except what matters."]},
+ frags:["A half-finished sheet of music titled 'Lullaby for W'.","A busker's tip jar with one coin and a note: 'Play it again.'","The Metro map, every line leading to a circle labelled 'Home'."],
+ sec:["n|On the empty main stage: one spotlight and a half-finished lullaby.","k|One verse left. ...I'll write it with you listening.","m|Pip, you're swaying."]},
+{n:"Sunken Gears",sub:"Swinging saw blades",gim:["saw"],amb:"gear",root:208,land:"cogs",en:"cogcrab",enN:"Cog Crab",enD:"Clockwork crabs that snap at anything unwound.",bonus:"rush",secN:"The Songbird's Workshop",
+ intro:["Old machinery still runs down here.","SAWS swing between sides.","Trust where the saw ends up, not where it is."],
+ pal:{sk1:"#2f6f7a",sk2:"#7ec8c0",hill:"#1f4f58",top:"#d9a441",b1:"#5a4a2a",b2:"#2a2214",inn:"#ffcf5a",c1:"#0c1a1c",c2:"#1d3a3e",cave:"#10282c",haz:"#ff5a3c",hz2:"#ffd1b8",acc:"#ffcf5a"},
+ keeper:{n:"Clockwright Dorrin",e:"🐢",c:"#d9a441",d:"A tortoise who believes one slipped gear ended the world."},
+ boss:{n:"The Great Cog",e:"⚙️",d:"A wheel the size of an island, turning out of guilt, not purpose."},
+ relic:{n:"Dorrin's Mainspring",d:"Every 8th flip is free.",perk:"echo"},
+ story:{
+ in:["k|Don't breathe on the escapement. If one gear slips, they all slip. That's how it happened, you know. One gear. My gear.","m|He says 'my gear' like it's a sin.","k|I could have wound the Great Cog sooner. If I'd wound it sooner, the Unraveling would never have crossed the Hush...","p|..."],
+ mid:["m|Pip, there are four hundred little notes pinned to the clockwork. Every one says 'If only.'"],
+ pre:["b|ENDLESS. ENDLESS. IF ONE TOOTH SLIPS, EVERYTHING FALLS. I WILL NOT SLIP. I WILL NOT FORGIVE.","m|It's not talking to us. It's talking to him."],
+ post:["n|The Great Cog stopped. For the first time in a hundred years the island ticked... and then, gently, rested.","fx|invert","k|It never depended on me. The Unraveling was a storm, Pip. You don't wind a storm.","m|That's the first thing he's said all day that wasn't about blame.","k|Take my mainspring. A spring doesn't punish itself for letting go. It just comes back.","n|Tucked inside the Cog's casing: a tiny wind-up songbird, signed in crooked letters. FOR W."]},
+ frags:["A wind-up songbird part, stamped 'FOR WREN, WITH LOVE, D.'","Note #1: 'If only I'd wound it sooner.' Note #400: 'If only it were mine to wind.'","A gear no bigger than a coin, engraved: 'You can rest now.'"],
+ sec:["n|In the heart of the Cog: a tiny workshop, tools still warm, and a wind-up songbird mid-song.","k|I built it for Wren and never let it sing. Silly old tortoise.","n|The songbird sang. It was slightly out of tune. It was perfect."]},
+{n:"Mushroom Deep",sub:"Darkness closes in",gim:["dark"],amb:"spore",root:185,land:"shrooms",en:"puffcap",enN:"Puffcap",enD:"Mushrooms that puff spores shaped like unfinished sentences.",bonus:"gauntlet",secN:"The Whispering Library",
+ intro:["The lights go out.","DARKNESS: you only see what is close.","Trust your rhythm."],
+ pal:{sk1:"#2a1450",sk2:"#6a3aa8",hill:"#3a1a70",top:"#b57bff",b1:"#3a2a5a",b2:"#1a1030",inn:"#6bffd0",c1:"#06101a",c2:"#0f3a3a",cave:"#124a48",haz:"#ff7ad1",hz2:"#ffd8f0",acc:"#6bffd0"},
+ keeper:{n:"Sporelle",e:"🍄",c:"#6bffd0",d:"A mushroom librarian who has read every book twice, out loud, to nobody."},
+ boss:{n:"Mother Mycelium",e:"🕸️",d:"A web of roots that holds you close, and does not let go."},
+ relic:{n:"Sporelle's Lens",d:"Shards have a 12% chance to be worth 5.",perk:"gold"},
+ story:{
+ in:["k|Shh. Shh. Quiet, quiet. The surface folk don't understand. It's nicer down here in the dark, where no one needs to be anything.","m|She runs a library. Nobody has visited in decades.","k|I've read every book I own. Twice. Out loud, in case anyone was listening.","p|..."],
+ mid:["m|The spores spell words, Pip. Look. 'Is anyone there?' Over and over."],
+ pre:["b|Mother holds you. Mother does not let go. Stay with me in the dark, little one. You will never be lonely again.","m|That sounds lovely and also like a trap."],
+ post:["n|The walls of the Deep fell open, and they were never walls. They were roots, reaching.","fx|invert","k|Oh... we were all connected. I just stopped reaching.","m|It sounds like she's talking to someone.","k|The whole Deep, Pip. Every spore had been whispering back. All this time.","k|Take my lens. It helps you see the people who are already glowing at you."]},
+ frags:["A page from a spore-book: 'I am here. Are you there?'","A mushroom ring that glows when someone whispers a name.","A tiny shoe, barely worn, tucked behind the oldest book."],
+ sec:["n|Every spore-book opened at once, and each read itself aloud, softly.","k|They were never silent. I just hadn't answered.","m|You're answering now."]}
+];
+
+ISL.push(
+{n:"Storm Spire",sub:"Lightning and gusts",gim:["surge","saw","storm"],amb:"rain",root:247,land:"spire",en:"zapwisp",enN:"Zapwisp",enD:"Static sprites that crackle the names of the lost.",bonus:"rhythm",secN:"The Quiet Eye",
+ intro:["Lightning rakes the Spire.","STORMS: sudden gust jolts and flashes.","Stay calm. Flip on rhythm."],
+ pal:{sk1:"#1b1f4a",sk2:"#5a6ab8",hill:"#2a2f6a",top:"#c9d4ff",b1:"#3a3f78",b2:"#181b3a",inn:"#ffe95a",c1:"#06081f",c2:"#1a1f55",cave:"#141a48",haz:"#ff5a7a",hz2:"#ffd0da",acc:"#ffe95a"},
+ keeper:{n:"Zephyr",e:"🦅",c:"#ffe95a",d:"A great eagle who stopped flying the day the sky took someone."},
+ boss:{n:"The Thunderhead",e:"⛈️",d:"A storm that grew teeth out of fear."},
+ relic:{n:"Zephyr's Kite",d:"Gain a perk phase: perks appear 25% sooner.",perk:"phase"},
+ story:{
+ in:["k|Don't fly near the Spire. Don't. I know how it looks. I know exactly how the wind feels. I won't go up there. Not again.","m|He's gripping the rail so hard it creaks.","k|I taught a little girl to fly a red kite from this very ledge. One day the wind took the string. She reached after it...","p|...","k|I never told anyone the rest. I think it's because I don't remember the rest. Or I do."],
+ mid:["m|Pip, every bolt of lightning spells the same word. If you squint it says 'sorry.'"],
+ pre:["b|IF YOU NEVER FLY, YOU NEVER FALL. IF YOU NEVER LOVE, YOU NEVER LOSE. STAY ON THE GROUND, LITTLE THREAD.","m|Fear, with a thunder budget."],
+ post:["n|The storm broke open like a held scream, and inside it was only wind, patient and enormous.","fx|invert","k|She didn't fall. She let go. She laughed. She wanted to see where the kite would go.","m|Zephyr...","k|I carried the wrong memory for years. She wasn't lost to the sky. She was flying.","k|Take her kite. It's yours now. Not to keep. To fly.","n|Far below the Spire, the red kite rose again, small, bright, and bold."]},
+ frags:["A kite string wound around a feather: 'W's first flight.'","A tiny scarf snagged on the highest rail, still knotted.","A wind chime made of keys, each engraved with a laugh."],
+ sec:["n|In the eye of the storm: perfect stillness. A red kite, a child's laughter, and a long clear sky.","k|She's flying. Look. She's really flying.","m|Of course she is. That's what the sky is for."]},
+{n:"Gloom Marsh",sub:"Mirages and mist",gim:["decoy","fog"],amb:"firefly",root:165,land:"deadtree",en:"reedgrim",enN:"Reedgrim",enD:"Reeds that mimic the one voice you want to hear.",bonus:"phantom",secN:"The Lantern Orchard",
+ intro:["The marsh whispers lies.","DECOYS shimmer but cannot hurt you.","Learn what is real."],
+ pal:{sk1:"#0f2a24",sk2:"#2f6a58",hill:"#16382f",top:"#7bd9a0",b1:"#2a3a2a",b2:"#121a12",inn:"#d0ff6b",c1:"#040e0b",c2:"#0f3328",cave:"#0b2a22",haz:"#ff6a3c",hz2:"#ffd5b8",acc:"#d0ff6b"},
+ keeper:{n:"Old Willow",e:"🦉",c:"#d0ff6b",d:"An owl who lights one lantern a day, and has been counting."},
+ boss:{n:"The Drowned Lantern",e:"🏮",d:"A lantern full of every light that went out."},
+ relic:{n:"Willow's Acorn",d:"Unlock a bonus skin perk: shards give extra combo.",perk:"skin"},
+ story:{
+ in:["k|One lantern a day. That's all a body can manage. One. When I have enough, I'll light them all at once.","m|How many lanterns?","k|...Eleven thousand, four hundred, and nine. I stopped being sure at some point.","p|..."],
+ mid:["m|The reeds are copying her voice, Pip. They keep saying, 'Tomorrow. Tomorrow. Tomorrow.'"],
+ pre:["b|I AM EVERY LIGHT THAT WENT OUT. COME. SIT. BE QUIET WITH ME. IT IS SO HEAVY, TO KEEP GLOWING.","m|He's so tired. Maybe we're allowed to be gentle."],
+ post:["n|The marsh inhaled, and every drowned lantern rose at once, a thousand small suns on the water.","fx|invert","k|I never had to light them all. I only had to stop thinking I'd be late.","m|You were never late, Willow.","k|Take the acorn. Plant it somewhere you plan to stay. That's all grief wants: someone who stays.","n|Under the roots, a lantern with a tiny handprint pressed in the wax."]},
+ frags:["A lantern with a little handprint, wax still soft.","A tally stick: eleven thousand, four hundred and nine notches.","A feather note: 'You may rest. The light will remember.'"],
+ sec:["n|An orchard of lanterns, each bloom a different color, all glowing on their own.","k|Nobody lit them. They simply... came back.","m|That's what light does when you let it."]},
+{n:"Prism Vault",sub:"Pads and drain",gim:["pads","saw","decoy","drain"],amb:"glint",root:277,land:"crystals",en:"shardling",enN:"Shardling",enD:"Crystal imps showing a hundred versions of how it might have gone.",bonus:"gauntlet",secN:"The One True Room",
+ intro:["Mirrors split the path.","PADS and SAWS together.","Stay on the real version."],
+ pal:{sk1:"#2a1050",sk2:"#9a6aff",hill:"#4a2a8a",top:"#e0d0ff",b1:"#5a3a9a",b2:"#241448",inn:"#6bf0ff",c1:"#0c0620",c2:"#2a1a5a",cave:"#331c70",haz:"#ff4a9a",hz2:"#ffd0e8",acc:"#6bf0ff"},
+ keeper:{n:"Facet",e:"🐈",c:"#6bf0ff",d:"A cat who calculates every other way it could have gone."},
+ boss:{n:"The Refraction King",e:"💎",d:"A king of ten thousand reflections, none of them sorry enough."},
+ relic:{n:"Facet's Prism",d:"Fever fills 25% faster.",perk:"fever"},
+ story:{
+ in:["k|What if I'd left earlier? What if I'd locked the door? What if I'd said yes? I've counted them. There are 40,312. They all end the same. I keep checking.","m|Counting is a very tidy way to be sad.","k|If I can find the version where it didn't happen, I can go there.","p|..."],
+ mid:["m|Every mirror shows a different afternoon, Pip. Same child, same kite, same sky. None of them sees us."],
+ pre:["b|THERE IS A VERSION WHERE IT DID NOT HAPPEN. GIVE ME YOUR NEXT FLIP. I WILL FIND IT. I WILL FIND IT. I WILL FIND IT.","m|He's not wrong that it hurts. He's wrong that it's a puzzle."],
+ post:["n|The Vault cracked, and a hundred mirrors went to one: a small room, a window, a child drawing.","fx|invert","k|There's no version where it didn't hurt. But in every version... she was loved.","m|Every version.","k|That's the only number I should have been counting.","k|Take the prism. It splits sorrow into color. It won't fix it. It makes it beautiful enough to carry."]},
+ frags:["A mirror shard showing ten-year-old Wren, waving.","A ledger: 'What if... x40,312.' Last line: 'She was loved.'","A paper snowflake with 'W' cut into its center."],
+ sec:["n|One mirror, one room, one afternoon: the true one.","k|Everyone was there. Everyone was kind. It was just a Tuesday.","m|Most of the best ones are."]},
+{n:"Paperlight Archive",sub:"Ink bleeds the flip",gim:["pads","ink"],amb:"paper",root:262,land:"books",en:"inkblot",enN:"Inkblot",enD:"Unfinished sentences that swallow the next word.",bonus:"rush",secN:"The Dead Letter Office",
+ intro:["The ink slows you down.","INK: flips cost more energy.","Spend flips wisely."],
+ pal:{sk1:"#f0e2c0",sk2:"#fff6e0",hill:"#c8b08a",top:"#2a3a7a",b1:"#8a6a44",b2:"#3a2a18",inn:"#c8283a",c1:"#241a10",c2:"#4a3828",cave:"#3a2a1c",haz:"#1a1a5a",hz2:"#b8c0ff",acc:"#c8283a"},
+ keeper:{n:"Quill",e:"🐦‍⬛",c:"#c8283a",d:"A raven postmaster with a stack of letters she can't bring herself to deliver."},
+ boss:{n:"The Unsent Letter",e:"✉️",d:"An envelope that eats every apology you meant to send."},
+ relic:{n:"Quill's Pen",d:"Siphon: close calls refill flip energy.",perk:"siph"},
+ story:{
+ in:["k|Mail! Mail! All late, all sealed, all address-unknown. Don't read them. They're not for you. They're not for anyone anymore.","m|How many?","k|Four hundred and six. One for every... day I almost sent it.","p|..."],
+ mid:["m|Each letter starts with 'I'm sorry I...' and trails off, Pip. They never get to the ending."],
+ pre:["b|IT IS TOO LATE. IT IS ALWAYS TOO LATE. SEAL IT. BURN IT. SEND NOTHING.","m|Regret is the loudest kind of quiet."],
+ post:["n|The Archive's shelves opened like wings, and out poured four hundred letters, all addressed in careful hand.","fx|invert","k|They were never too late. Nobody checks the date on an apology. They just... open it.","k|One more letter. Addressed to the Turner.","n|Quill pressed a small envelope into Pip's hands. On the front, in crayon: To the Turner. From W.","m|Pip... do you want to open it?","p|...Not yet.","k|Take my pen. And write the next one yourself."]},
+ frags:["A postmaster's stamp: 'RETURN TO SENDER... WITH LOVE.'","An envelope, unopened: 'To the Turner. From W.'","A page: 'Dear Mama, I'm sorry I... (the ink trails off into a smiling face).'"],
+ sec:["n|Behind the Dead Letter Office, a bell rang once, and every letter delivered itself.","k|Every one of them arrived. All of them were forgiven.","m|Even the ones with no stamp."]},
+{n:"Hollow Crown",sub:"Everything at once",gim:["surge","saw","decoy","ink"],amb:"ash",root:294,land:"ruins",en:"knight",enN:"Hollow Knight",enD:"Armor with nobody inside, still standing guard.",bonus:"gauntlet",secN:"The Throne Room",
+ intro:["Ruins of a small kingdom.","SURGES, SAWS, DECOYS and INK.","Everything at once."],
+ pal:{sk1:"#2a2410",sk2:"#8a7a3a",hill:"#3a3418",top:"#ffd24a",b1:"#4a4020",b2:"#1c1808",inn:"#fff2b0",c1:"#0c0a02",c2:"#2a2408",cave:"#201a06",haz:"#ff3a3a",hz2:"#ffc0b8",acc:"#ffd24a"},
+ keeper:{n:"Sir Gallow",e:"🛡️",c:"#ffd24a",d:"The last knight, who says he is fine, in full armor, at all times."},
+ boss:{n:"The Hollow Crown",e:"👑",d:"A crown that wants to be worn by someone who isn't allowed to feel."},
+ relic:{n:"Gallow's Crest",d:"Overflow: extra life per run.",perk:"over"},
+ story:{
+ in:["k|Halt. State your business. ...Ah. A Turner. Good. I... I need someone to tell me I did my duty.","m|He hasn't taken the helmet off in years.","k|I was supposed to protect the princess. The kingdom said I was strong. So I stayed strong. Every day. Strong. Strong. Strong.","p|..."],
+ mid:["m|There's a tiny throne in the corner, Pip. Child-sized. Someone drew dragons on the armrests."],
+ pre:["b|WEAR ME. BE HOLLOW. NOTHING CAN HURT A THING THAT IS EMPTY. WEAR ME.","m|Duty, but make it a haunting."],
+ post:["n|The Crown fell, and with it the armor: piece by piece, Sir Gallow set it down.","fx|invert","k|I was allowed to cry. Nobody ever said so. I thought it would be a flaw.","m|It was never a flaw. It's just the other side of strength.","k|The Princess used to say: all dragons must be hugged. I thought it was silly.","k|Take my crest. Its edges are dull. They've earned it."]},
+ frags:["A bottle-cap crown, child-sized, with 'W' scratched in.","A drawing: a knight and a girl and a dragon, all hugging.","A gauntlet, set down gently on the throne arm."],
+ sec:["n|The throne room, small, warm, cluttered with dragon drawings.","k|She ruled here every Tuesday. Decree one: all dragons must be hugged.","m|Decree accepted."]},
+{n:"Void Core",sub:"The Seam",gim:["pads","saw","decoy","drain","surge","storm","ink"],amb:"void",root:131,land:"rings",en:"voidmaw",enN:"Voidmaw",enD:"Mouths that open where the stitches have worn thin.",bonus:"phantom",secN:"The First Stitch",
+ intro:["The center of everything.","Every hazard, together.","Trust the flip. Trust yourself."],
+ pal:{sk1:"#05020e",sk2:"#2a1050",hill:"#12062a",top:"#ff9af0",b1:"#2a1450",b2:"#0a0418",inn:"#9affff",c1:"#02010a",c2:"#14082e",cave:"#0f0624",haz:"#ffcf3a",hz2:"#fff0b0",acc:"#ff9af0"},
+ keeper:{n:"Odile",e:"🧵",c:"#ff9af0",d:"The Seamstress. She mended the world so nothing could hurt again."},
+ boss:{n:"The Seam",e:"🪡",d:"The needle that stitched the world shut, held by someone who can't let go."},
+ relic:{n:"Odile's Needle",d:"Greed: shards are worth double.",perk:"greed"},
+ story:{
+ in:["k|You came. Of course you did. You're so very like her. ...Do not mistake me, little Turner. I did this. I stitched every inside shut.","m|Odile. Is that why the islands hurt less and feel less?","k|I could not stand the sound of it. A whole world, missing one voice. So I made it quiet. All of it. For her.","p|..."],
+ mid:["m|Pip, look at her thread. It's the same red as the kite. She's been sewing with it this whole time."],
+ pre:["k|Then come. Show me what you are. Show me the thing I couldn't stitch.","b|THE SEAM HOLDS. THE SEAM MUST HOLD. IF IT OPENS, IT ALL OPENS.","m|Pip... that's the point."],
+ post:["n|The Seam trembled, and the silver needle slowed.","k|You... you're the part of her that wouldn't forget. I sewed her out of me, and you came back anyway.","m|Odile. Pip is the stitch you didn't know you made.","k|Wren...","n|And so the final choice waited, small and silver, between a sleeping world and an open one."]},
+ frags:["A strand of red thread spooled on a silver needle.","A tiny nightlight shaped like a kite, never switched off.","A crayon page: a sun with a face, a boat, a kite, a heart. Signed: W."],
+ sec:["n|At the center of the Void, the first stitch ever sewn, small, crooked, a child's.","k|She tied it herself. 'So you won't lose me, Mama.'","m|She was right, Odile. You didn't."]}
+);
+const PERK_ALIAS={phase:"fever",skin:"magn"};
+ISL.forEach(function(I,i){
+ I.i=i;
+ var p=I.pal;
+ I.pal2={sk1:p.sk2,sk2:p.sk1,hill:p.inn,top:p.acc,b1:p.b2,b2:p.b1,inn:p.top,c1:p.c2,c2:p.c1,cave:p.cave,haz:p.hz2,hz2:p.haz,acc:p.top};
+});
+const REALMS=ISL;
+
+/* ---- V3: three new islands inserted before Void Core ---- */
+const NEWISL=[
+{n:"Dawnstep Terraces",sub:"Surges and flip pads at sunrise",gim:["surge","pads"],amb:"glint",root:277,land:"terraces",en:"wiltwasp",enN:"Wiltwasp",enD:"Wasps that sting the first flower of every morning.",bonus:"rush",secN:"The First Morning",
+ intro:["The terraces climb toward a sleeping sun.","SURGES and cyan PADS together.","Ride the pads. Hold your nerve."],
+ pal:{sk1:"#ffb36b",sk2:"#fff0c8",hill:"#8fd47a",top:"#ffe27a",b1:"#8a5a3a",b2:"#4a2f1c",inn:"#ff9ad0",c1:"#2a0f2f",c2:"#6a2a5a",cave:"#4a1c48",haz:"#d63a6a",hz2:"#ffc8dc",acc:"#ffd36b"},
+ keeper:{n:"Marigold",e:"🐝",c:"#ffd36b",d:"A beekeeper bee who plants one flower every dawn, in case today is the day."},
+ boss:{n:"The Sleeping Sun",e:"🌅",d:"A sun that stopped rising because nobody was left to clap for it."},
+ relic:{n:"Marigold's Seed",d:"",perk:"heart"},
+ story:{
+ in:["k|Quiet, please. The sun is sleeping. Has been since the Unraveling. I plant a flower every morning so it has something to wake up to.","m|How many flowers?","k|One a day. It's very slow, Pip. But slow is still growing.","k|Everyone left when the light went out. Somebody has to be here when it comes back.","p|..."],
+ mid:["m|Pip, the flowers all face the sun. All of them. Even the wilted ones.","m|And look at the footprints between the rows. Two sets. One of them is very small."],
+ pre:["b|WHY SHOULD I RISE? THERE IS NO ONE LEFT TO SEE IT.","m|That's not a boss. That's a very tired sun."],
+ post:["n|The Sun turned, and for the first time in years the terraces blazed gold.","fx|invert","k|It only needed someone to say 'good morning' to it.","m|Good morning, Sun.","k|Hope was never a feeling, Pip. It's a chore you keep doing until it's a sunrise.","k|Take this seed. Plant it where it hurts.","n|Between the last rows, one trail of small boot prints led away toward the canyon."]},
+ frags:["A watering can with a tiny handprint in the rust.","A pressed flower tagged 'For W, to keep.'","A row of seed packets, each labelled 'tomorrow'."],
+ sec:["n|On the highest terrace, a single flower opened beside a child's boot.","k|She planted it the day before. It waited for me.","m|Hope usually does."]},
+{n:"Echo Canyon",sub:"Decoys and thunder in the walls",gim:["decoy","storm","saw"],amb:"ash",root:156,land:"canyon",en:"echoling",enN:"Echoling",enD:"Rings of sound that repeat the last thing you wish you'd said.",bonus:"phantom",secN:"The Quiet Ledge",
+ intro:["Every sound comes back.","DECOYS echo real hazards. Saws swing.","Trust what you see twice."],
+ pal:{sk1:"#7a4a3a",sk2:"#e8b890",hill:"#a0583a",top:"#f0c890",b1:"#7a3a2a",b2:"#3a1a12",inn:"#9ad8ff",c1:"#12080a",c2:"#3a1a22",cave:"#2a1218",haz:"#38d6ff",hz2:"#d0f6ff",acc:"#9ad8ff"},
+ keeper:{n:"Cairn",e:"🐐",c:"#9ad8ff",d:"A mountain goat who shouts apologies into the canyon and listens for an answer."},
+ boss:{n:"The Last Echo",e:"🏔️",d:"Every unsent sorry, grown big enough to throw back."},
+ relic:{n:"Cairn's Horn",d:"",perk:"rev"},
+ story:{
+ in:["k|I'm sorry! I'm sorry! ...Hear that? It comes back. Every time. Never changes. Never says 'okay'.","m|Who are you apologizing to?","k|Anyone. The wall, mostly. It's patient.","k|There was a girl who used to shout back. Then one day she didn't. I keep apologizing in case that was me.","p|..."],
+ mid:["m|Pip, listen. The echo is a half-beat late. Like it's thinking about its answer.","m|It never repeats the saws. Only the things that got said. Careful which ones you trust."],
+ pre:["b|SORRY. SORRY. SORRY. SORRY. SORRY. SORRY.","m|It's not angry. It's only repeating us."],
+ post:["n|Pip called one word into the canyon. It came back different.","fx|invert","k|'I forgive you.' ...That's not what I said.","m|No. That's what it heard.","k|Forgiveness was always going to come from the other side of the wall, wasn't it?","k|Take my horn. It only plays when you mean it.","n|Down the ledge, a thin red thread of kite string ran off toward the sea."]},
+ frags:["A rope-and-bell, still ringing, left on a ledge.","A scrap: 'I'm not angry. I never was. Come home.'","Wren's mitten, stuffed with a tiny kite string."],
+ sec:["n|On the Quiet Ledge, the canyon finally stopped echoing.","k|It's so quiet. ...That's what okay sounds like.","m|Yeah. Pretty good, isn't it."]},
+{n:"Heartlight Harbor",sub:"Pads, slow cores and warm light",gim:["pads","drain","fog"],amb:"firefly",root:233,land:"lighthouse",en:"gullgrim",enN:"Gullgrim",enD:"Gulls that snatch every thank-you you forgot to say.",bonus:"rhythm",secN:"The Lamp Room",
+ intro:["The harbor glows against the dark.","FOG rolls in; flip energy recharges slowly.","Follow the lighthouse beam."],
+ pal:{sk1:"#1a2a5a",sk2:"#ffd9a8",hill:"#2a4a7a",top:"#ffe8b0",b1:"#3a4a6a",b2:"#141c32",inn:"#ffb04a",c1:"#080c1a",c2:"#1c2a50",cave:"#142040",haz:"#ff6a5a",hz2:"#ffd0c8",acc:"#ffb04a"},
+ keeper:{n:"Tuck",e:"🦦",c:"#ffb04a",d:"A lighthouse otter who rings a bell for every thank-you he never got to say."},
+ boss:{n:"The Tide That Took",e:"🌊",d:"A wave the size of a goodbye."},
+ relic:{n:"Tuck's Lamp",d:"",perk:"bank"},
+ story:{
+ in:["k|Lamp's lit! Always lit! Somebody might be out there, finding their way back. ...That's the whole job, really.","m|It's a good job.","k|I think so. I just never get to meet them.","k|A little one came by once, with a kite and a song. She said the light was the warmest thing she'd ever seen.","p|..."],
+ mid:["m|Pip, every ship in the harbor has a name painted on the hull. They're all 'Thank You'.","m|The beam keeps sweeping the same patch of dark. Like it's pointing at something it can't say."],
+ pre:["b|I TOOK WHAT I WAS GIVEN. I DID NOT ASK. I AM NOT SORRY.","m|The sea is just the sea. It's not the one who needs forgiving."],
+ post:["n|The wave folded into the harbor like a held breath, and a thousand bells began to ring.","fx|invert","k|Every one of those is a thank-you. I rang them all. I just never rang them out loud.","m|Say one.","k|Thank you. For the years of her. ...For all of it.","k|Take my lamp. It shows the way to everyone you love.","n|Beyond the lamp, the red thread ran straight into the dark, toward the center of everything."]},
+ frags:["A logbook: 'Day 1: Grateful. Day 2: Grateful. Day 3: Missing her.'","A little sailboat made of bottle caps, signed W.","A thank-you note: 'For the kite. For the sky. For the song.'"],
+ sec:["n|In the Lamp Room, a small bed, a night-light, and a drawing of a kite pinned over it.","k|She slept here, sometimes. When the thunder got loud.","m|Then it was always a home."]}
+];
+ISL.splice(11,0,...NEWISL);
+ISL.forEach(function(I,i){I.i=i;var p=I.pal;I.pal2={sk1:p.sk2,sk2:p.sk1,hill:p.inn,top:p.acc,b1:p.b2,b2:p.b1,inn:p.top,c1:p.c2,c2:p.c1,cave:p.cave,haz:p.hz2,hz2:p.haz,acc:p.top}});
+(function(){const e=STORY.endB,k=e.findIndex(x=>x.indexOf('Old Willow counted')>0);
+ e.splice(k+1,0,"n|Marigold let every bee out at once. Cairn shouted 'I forgive you' and the canyon, for once, said it first. Tuck rang every thank-you he had ever swallowed.")})();
+/* optional route: mini bosses and side quests. type: F=flawless G=greed S=sprint I=ink */
+const OPT=[
+{m:[["Mulch Golem","🪨"],["The Scarebeast","🎃"]],q:[["Tobbin's Letters","Granny dropped his letters across the orchard. Don't take a single hit.","F"],["The Orchard Count","Count every fallen apple: collect 65% of the shards.","G"],["Tea Before It Cools","Deliver the tea fast. The island runs hot.","S"]]},
+{m:[["Dust Djinn","🧞"],["Obsidian Scorpion","🦂"]],q:[["Saffi's Debt","One careless hit and the deal is off. No damage.","F"],["Glass Market Haul","Fill Saffi's cart: collect 65% of the shards.","G"],["Caravan Rush","Beat the sandstorm. Faster than usual.","S"]]},
+{m:[["Ice Warden","🧊"],["The Brine Knot","🪢"]],q:[["Thin Ice","Cross the reef without a single hit.","F"],["Ferry Fares","Every passenger's coin is out there: collect 65%.","G"],["Frozen Flips","Captain Brine's cold core: flips cost more.","I"]]},
+{m:[["Bass Drop","🔊"],["Glitchlord","📺"]],q:[["Clean Mix","Play the whole track with no missed beat. No damage.","F"],["Crowd Surf","Grab the crowd's glow: collect 65% of the shards.","G"],["Double Time","DJ Halo wants it at double time. Faster.","S"]]},
+{m:[["Rustjaw","🦈"],["The Spare Wheel","🛞"]],q:[["Perfect Tolerance","Dorrin demands no slips. No damage.","F"],["Spare Parts","Gather every gear and sprocket: collect 65%.","G"],["Overwound","The mainspring is wound too tight. Flips cost more.","I"]]},
+{m:[["Spore Queen","👑"],["The Page Eater","🐛"]],q:[["Whisper Walk","Don't make a sound. No damage.","F"],["Spore Harvest","Gather the glowing spores: collect 65% of the shards.","G"],["Overgrowth","The Deep is growing fast. Run faster.","S"]]},
+{m:[["Bolt Roc","🦜"],["Cloud Tyrant","☁️"]],q:[["Eye of the Storm","No hits through the lightning.","F"],["Feather Count","Zephyr lost his feathers: collect 65% of the shards.","G"],["Tailwind","Ride the tailwind. Faster than usual.","S"]]},
+{m:[["Lantern Leech","🪱"],["Bog Willow","🌿"]],q:[["Light Footed","Don't startle a single lantern. No damage.","F"],["Counting Lanterns","Help Willow count: collect 65% of the shards.","G"],["Heavy Fog","The marsh is thick tonight. Flips cost more.","I"]]},
+{m:[["Mirror Twin","🪞"],["The Hundredth Facet","💠"]],q:[["One True Path","Only one version works. No damage.","F"],["Splinters","Gather the glittering splinters: collect 65%.","G"],["Faster Refraction","Light moves fast. So do you.","S"]]},
+{m:[["Ink Wraith","🖋️"],["The Red Seal","📮"]],q:[["Clean Copy","One smudge and it's ruined. No damage.","F"],["Dead Letters","Gather every stray stamp: collect 65% of the shards.","G"],["Heavy Ink","Quill's ink is thick. Flips cost more.","I"]]},
+{m:[["Hollow Captain","🛡️"],["The Empty Helm","⚔️"]],q:[["Standing Guard","Hold the line. No damage.","F"],["Royal Tribute","Collect the crown jewels: collect 65% of the shards.","G"],["Forced March","Sir Gallow calls a forced march. Faster.","S"]]},
+{m:[["Dawn Hornet","🐝"],["The Wilted Queen","🥀"]],q:[["Gentle Hands","Don't crush a single bud. No damage.","F"],["Pollen Run","Gather the morning pollen: collect 65% of the shards.","G"],["First Light","Race the sunrise. Faster.","S"]]},
+{m:[["Rockslide","🪨"],["Canyon Wraith","👻"]],q:[["Soft Landing","Don't set off the echo. No damage.","F"],["Say It Again","Collect the echoes: 65% of the shards.","G"],["Heavy Voice","Every shout costs. Flips cost more.","I"]]},
+{m:[["Kraken Pup","🐙"],["The Foghorn","📯"]],q:[["Calm Waters","Bring every ship home. No damage.","F"],["Thank-You Bells","Ring every bell: collect 65% of the shards.","G"],["Beat the Tide","The tide is coming in. Faster.","S"]]},
+{m:[["Needle Wasp","🪡"],["The Thimble King","🧵"]],q:[["Stitch in Time","One slipped stitch and it all unravels. No damage.","F"],["Loose Threads","Gather the loose threads: collect 65% of the shards.","G"],["Tight Seam","The seam is tight. Flips cost more.","I"]]}];
+
+const AMB={petal:{c:'#fff',a:.55,p:.5,vy:16,s:1.7,sh:'c'},ember:{c:'#ffb040',a:.8,p:.7,vy:-34,s:1.7,sh:'c'},snow:{c:'#fff',a:.8,p:.4,vy:38,s:1.8,sh:'c'},spark:{c:'#27f3ff',a:.7,p:.9,vy:-90,s:1.4,sh:'l'},gear:{c:'#e8c070',a:.5,p:.5,vy:-22,s:1.6,sh:'c'},spore:{c:'#9bffd8',a:.7,p:.4,vy:-14,s:1.9,sh:'c'},rain:{c:'#cfe0ff',a:.55,p:1.2,vy:420,s:1.2,sh:'l'},mist:{c:'#d9ffb0',a:.18,p:.3,vy:6,s:7,sh:'c'},prism:{c:'#fff',a:.75,p:.6,vy:-20,s:1.8,sh:'c'},star:{c:'#fff',a:.8,p:.2,vy:0,s:1.3,sh:'c'},firefly:{c:'#d0ff6b',a:.8,p:.3,vy:-8,s:1.8,sh:'c'},glint:{c:'#fff',a:.8,p:.6,vy:-20,s:1.8,sh:'c'},paper:{c:'#fff6e0',a:.75,p:.4,vy:26,s:2.2,sh:'c'},ash:{c:'#aaa',a:.6,p:.5,vy:22,s:1.6,sh:'c'},void:{c:'#ff9af0',a:.7,p:.2,vy:-6,s:1.4,sh:'c'}};
+const SKINS=[
+{n:'Pip',c1:'#5ef0ff',c2:'#0b7a8a',cost:0,p:'Classic. No frills.'},
+{n:'Ember',c1:'#ff8a4a',c2:'#8a2a0a',cost:150,fv:1.12,p:'Fever fills 12% faster'},
+{n:'Frost',c1:'#b9ecff',c2:'#3a7a9a',cost:250,mmb:10,p:'+10 flip energy'},
+{n:'Neon',c1:'#ff3df0',c2:'#7a0a70',cost:400,cb:1.25,p:'Close calls score +25%'},
+{n:'Moss',c1:'#8be36b',c2:'#2a6a1a',cost:600,mr:24,p:'+24 pickup reach'},
+{n:'Goldie',c1:'#ffd24a',c2:'#8a6a0a',cost:900,sb:.06,p:'+6% shards from runs'},
+{n:'Shade',c1:'#7a6cff',c2:'#1a1060',cost:1300,ph:.05,p:'Brief invulnerability after flips'},
+{n:'Rose',c1:'#ff8ab0',c2:'#8a1a4a',cost:1800,ct:2.5,p:'Combos last 2.5s longer'},
+{n:'Ghost',c1:'#f4f4ff',c2:'#6a6a8a',cost:2500,pw:1.5,p:'Power-ups last longer'},
+{n:'Prism',c1:'#fff',c2:'#444',cost:4000,rb:1,fv:1.1,mmb:8,mr:20,sb:.03,p:'A little bonus to everything'},
+{n:'Orchard',c1:'#ffb86b',c2:'#7a3a1a',cost:0,sec:0,sb:.05,p:'+5% shards from runs'},
+{n:'Mirage',c1:'#ffd36b',c2:'#8a4a1a',cost:0,sec:1,mr:30,p:'+30 pickup reach'},
+{n:'Glacier',c1:'#cfefff',c2:'#2a6a8a',cost:0,sec:2,mmb:14,p:'+14 flip energy'},
+{n:'Static',c1:'#fff35a',c2:'#6a5a00',cost:0,sec:3,cb:1.3,p:'Close calls score +30%'},
+{n:'Brass',c1:'#d9a441',c2:'#5a3a0a',cost:0,sec:4,ct:3,p:'Combos last 3s longer'},
+{n:'Glowcap',c1:'#6bffd0',c2:'#0a5a4a',cost:0,sec:5,pw:2,p:'Power-ups last much longer'},
+{n:'Voltaic',c1:'#ffe95a',c2:'#4a3a00',cost:0,sec:6,fv:1.15,p:'Fever fills 15% faster'},
+{n:'Willow',c1:'#d0ff6b',c2:'#3a5a0a',cost:0,sec:7,ph:.06,p:'Longer invulnerability after flips'},
+{n:'Facet',c1:'#6bf0ff',c2:'#1a3a8a',cost:0,sec:8,mmb:8,mr:20,p:'+8 energy, +20 reach'},
+{n:'Inkwell',c1:'#4a4aa0',c2:'#101030',cost:0,sec:9,cb:1.2,mmb:6,p:'Close calls +20%, +6 energy'},
+{n:'Regal',c1:'#ffd24a',c2:'#5a0a0a',cost:0,sec:10,sb:.08,p:'+8% shards from runs'},
+{n:'Dawn',c1:'#ffb36b',c2:'#7a2a3a',cost:0,sec:11,fv:1.1,sb:.03,p:'Fever +10%, shards +3%'},
+{n:'Echo',c1:'#9ad8ff',c2:'#1a3a5a',cost:0,sec:12,ph:.05,mr:16,p:'Brief invulnerability, +16 reach'},
+{n:'Harbor',c1:'#ffb04a',c2:'#3a2a5a',cost:0,sec:13,mmb:12,ct:1.5,p:'+12 energy, combos last 1.5s longer'},
+{n:'Wren',c1:'#fff',c2:'#444',cost:0,sec:14,rb:1,fv:1.2,mmb:10,mr:24,sb:.05,ct:2,p:'The best of everything'}];
+const UPS=[
+{id:'core',n:'Flip Core',d:l=>'Flip energy capacity '+(100+12*l)+(l<5?' → '+(100+12*(l+1)):''),cost:[60,120,220,380,600]},
+{id:'charge',n:'Quick Charge',d:l=>'Recharge speed +'+8*l+'%'+(l<5?' → +'+8*(l+1)+'%':''),cost:[70,140,260,420,650]},
+{id:'magnet',n:'Shard Magnet',d:l=>'Pickup reach +'+14*l+(l<5?' → +'+14*(l+1):''),cost:[40,90,160,260,400]},
+{id:'shell',n:'Guardian Shell',d:l=>l===0?'Start each run with a shield':'Shield returns every '+[0,7000,5200,4000,3000][l]/10+'m'+(l<5?' (next: '+[0,7000,5200,4000,3000][l+1]/10+'m)':''),cost:[100,200,350,550,800]},
+{id:'lucky',n:'Lucky Shards',d:l=>l*6+'% chance of double shards'+(l<5?' → '+(l+1)*6+'%':''),cost:[50,110,200,330,500]},
+{id:'phase',n:'Phase Flip',d:l=>'Invulnerable '+40*l+'ms after every flip'+(l<5?' → '+40*(l+1)+'ms':''),cost:[80,160,280,450,700]},
+{id:'siphon',n:'Siphon',d:l=>'Close calls refund '+4*l+' flip energy'+(l<5?' → '+4*(l+1):''),cost:[70,140,250,400,620]},
+{id:'feverfuel',n:'Fever Fuel',d:l=>'Fever fills '+10*l+'% faster'+(l<5?' → '+10*(l+1)+'%':''),cost:[90,180,300,480,720]},
+{id:'fevertime',n:'Fever Time',d:l=>'Fever lasts '+(8+.8*l).toFixed(1)+'s'+(l<5?' → '+(8+.8*(l+1)).toFixed(1)+'s':''),cost:[90,180,300,480,720]},
+{id:'wind',n:'Second Wind',d:l=>l===0?'Revive once per run':'Revives per run: '+Math.ceil(l/2)+(l<5?' → '+Math.ceil((l+1)/2):''),cost:[200,400,700,1100,1600]},
+{id:'heart',n:'Extra Hearts',mx:2,d:l=>'Level hearts: '+(3+l)+(l<2?' → '+(4+l):''),cost:[300,900]},
+{id:'pro',n:'Power-Up Pro',d:l=>'Magnet & slow-mo last +'+l+'s'+(l<5?' → +'+(l+1)+'s':''),cost:[60,120,220,340,520]},
+{id:'bank',n:'Shard Bank',d:l=>'+'+10*l+'% shards at run end'+(l<5?' → +'+10*(l+1)+'%':''),cost:[100,200,350,550,850]},
+{id:'turn',n:'Turn Core',d:l=>'TURN charges '+12*l+'% faster'+(l<5?' → '+12*(l+1)+'%':''),cost:[80,160,280,450,700]},
+{id:'slots',n:'Perk Slots',mx:3,d:l=>'Start runs with '+l+' random perk(s)'+(l<3?' → '+(l+1):''),cost:[250,600,1400]}
+];
+const SHELL_INT=[0,7000,5200,4000,3000];
+/* ---------- ARCHIPELAGO NODES (32 per island) ---------- */
+const NPI=32,NISL=15,NSTAR=NPI*NISL*3,NLV=24,BO=24,SE=25,BN=26,MI=27,QU=29;
+const MINI_AT=[9,19],QUEST_AT=[5,13,21],FRAG_AT=[7,14,21];
+function nodeInfo(id){const i=Math.floor(id/NPI),j=id%NPI;let kind='lvl',x=0;
+ if(j===BO)kind='boss';else if(j===SE)kind='sec';else if(j===BN)kind='bon';else if(j>=MI&&j<QU){kind='mini';x=j-MI}else if(j>=QU){kind='quest';x=j-QU}
+ return{id,i,j,kind,x}}
+function nodeLabel(id){const nd=nodeInfo(id);return (nd.i+1)+'-'+(nd.kind==='lvl'?nd.j+1:nd.kind==='boss'?'♛':nd.kind==='sec'?'S':nd.kind==='bon'?'B':nd.kind==='mini'?'M'+(nd.x+1):'Q'+(nd.x+1))}
+function totalStars(){let t=0;for(const k in save.stars)t+=save.stars[k];return t}
+function islandCleared(i){return (save.stars[i*NPI+BO]||0)>=1}
+function islandUnlocked(i){return i===0||islandCleared(i-1)}
+function islandStars(i){let s=0;for(let j=0;j<NPI;j++)s+=save.stars[i*NPI+j]||0;return s}
+function fragCount(i){let n=0;for(let k=0;k<3;k++)if(save.frag[i+'-'+k])n++;return n}
+function fragTotal(){let n=0;for(let i=0;i<NISL;i++)n+=fragCount(i);return n}
+function kindDone(kind){let n=0;for(let i=0;i<NISL;i++)for(let j=0;j<NPI;j++){const id=i*NPI+j;if(nodeInfo(id).kind===kind&&(save.stars[id]||0)>=1)n++}return n}
+function secDone(){return kindDone('sec')}
+function bonDone(){return kindDone('bon')}
+function islClearedCount(){let n=0;for(let i=0;i<NISL;i++)if(islandCleared(i))n++;return n}
+function optIds(i){const b=i*NPI;return [b+SE,b+MI,b+MI+1,b+QU,b+QU+1,b+QU+2]}
+function optDone(i){return optIds(i).every(id=>(save.stars[id]||0)>=1)}
+function optCount(i){return optIds(i).filter(id=>(save.stars[id]||0)>=1).length}
+function mastCount(){let n=0;for(let i=0;i<NISL;i++)if(save.mast[i])n++;return n}
+function nodeUnlocked(id){const nd=nodeInfo(id),b=nd.i*NPI;if(!islandUnlocked(nd.i))return false;
+ if(nd.kind==='lvl')return nd.j===0||(save.stars[id-1]||0)>=1;
+ if(nd.kind==='boss')return (save.stars[b+NLV-1]||0)>=1;
+ if(nd.kind==='sec')return fragCount(nd.i)>=3;
+ if(nd.kind==='mini')return (save.stars[b+MINI_AT[nd.x]]||0)>=1;
+ if(nd.kind==='quest')return (save.stars[b+QUEST_AT[nd.x]]||0)>=1;
+ return islandCleared(nd.i)}
+function nextNode(id){const nd=nodeInfo(id);return nd.j<BO?id+1:null}
+function relicSlots(){return 2+(lvlInfo(save.xp).l>=8?1:0)}
+function optInfo(nd){const o=OPT[nd.i];return nd.kind==='mini'?{n:o.m[nd.x][0],e:o.m[nd.x][1]}:{n:o.q[nd.x][0],t:o.q[nd.x][1],ty:o.q[nd.x][2]}}
+
+const ACH=[
+['first','First Flip','Flip your world for the first time',20,s=>s.st.flips>=1],
+['l1','Hello, Island','Clear a level',20,s=>s.st.levels>=1],
+['r1','Meadow Master','Defeat the Hedge Warden',50,()=>islandCleared(0)],
+['r5','Gearhead','Defeat the Great Cog',100,()=>islandCleared(4)],
+['r10','Void Walker','Defeat The Seam',300,()=>islandCleared(14)],
+['s30','Star Collector','Earn 30 stars',60,()=>totalStars()>=30],
+['s150','Constellation','Earn 150 stars',200,()=>totalStars()>=150],
+['s300','Galaxy Brain','Earn all 1,440 stars',800,()=>totalStars()>=NSTAR],
+['boss','Flawless Guardian','3-star a Guardian Run',80,()=>Array.from({length:15},(_,i)=>i*32+24).some(n=>(save.stars[n]||0)>=3)],
+['flaw','Untouchable','Clear a level without taking damage',40,()=>lastRun&&lastRun.win&&lastRun.dmg===0&&lastRun.mode==='level'],
+['c25','Razor Edge','25 close calls in one run',60,()=>lastRun&&lastRun.close>=25],
+['c500','Edge Lord','500 close calls overall',120,s=>s.st.close>=500],
+['f1k','Flip Flop','Flip 1,000 times',60,s=>s.st.flips>=1000],
+['sh1k','Shard Hoarder','Collect 1,000 shards',80,s=>s.st.shards>=1000],
+['e1','Marathon','Reach 1,000m in Endless',60,s=>s.endless>=1000],
+['e3','Ultra Marathon','Reach 3,000m in Endless',150,s=>s.endless>=3000],
+['e6','Infinite','Reach 6,000m in Endless',300,s=>s.endless>=6000],
+['x6','Combo King','Reach a x6 multiplier',70,s=>s.st.x6>=1],
+['pad','Pad Pro','Use 50 flip pads',50,s=>s.st.pads>=50],
+['dly','Daily Dasher','Finish a Daily Dash',40,s=>s.st.daily>=1],
+['up','Upgrader','Buy your first upgrade',30,s=>s.st.bought>=1],
+['max','Maxed Out','Max an upgrade',100,s=>Object.keys(s.up).some(k=>s.up[k]>=upMax(k))],
+['skin','Fashionista','Unlock a skin',30,s=>s.skins.length>=2],
+['fev','Fever Pitch','Trigger Fever',40,s=>s.st.fevers>=1],
+['fev25','Pyromaniac','Trigger Fever 25 times',150,s=>s.st.fevers>=25],
+['perk10','Build Crafter','Pick 10 perks in runs',60,s=>s.st.perks>=10],
+['wind','Not Today','Use a Second Wind',50,s=>s.st.revives>=1],
+['lv10','Veteran','Reach player level 10',120,s=>lvlInfo(s.xp).l>=10],
+['lv25','Legend','Reach player level 25',300,s=>lvlInfo(s.xp).l>=25],
+['crown','Hard Boiled','Clear a level in Hard Mode',60,s=>s.st.crowns>=1],
+['crown10','Crowned','Clear 10 levels in Hard Mode',200,s=>s.st.crowns>=10],
+['spin','Feeling Lucky','Spin the Prize Wheel',20,s=>s.st.spins>=1],
+['mis','Overachiever','Complete 10 missions',100,s=>s.st.missions>=10],
+['perf20','Pixel Perfect','Land 20 PERFECT flips',80,s=>s.st.perfect>=20],
+['fr1','Rememberer','Find a Memory Fragment',30,()=>fragTotal()>=1],
+['fr12','Archivist','Find 12 Memory Fragments',100,()=>fragTotal()>=12],
+['fr36','Keeper of Everything','Find all 45 Memory Fragments',300,()=>fragTotal()>=45],
+['sec1','Behind the Seam','Clear a secret level',60,()=>secDone()>=1],
+['sec12','Secret Keeper','Clear all 15 secret levels',300,()=>secDone()>=15],
+['bon6','Bonus Hunter','Clear 6 bonus stages',100,()=>bonDone()>=6],
+['isl6','Halfway Home','Turn 7 islands inside out',150,()=>islClearedCount()>=7],
+['mast1','Mastery','Master an island (all optional nodes)',150,()=>mastCount()>=1],
+['mast15','Grand Master','Master all 15 islands',600,()=>mastCount()>=15],
+['mini10','Giant Slayer','Defeat 10 mini bosses',120,()=>kindDone('mini')>=10],
+['quest10','Errand Runner','Finish 10 side quests',120,()=>kindDone('quest')>=10],
+['turn25','Inside Out','Use TURN 25 times',100,s=>(s.st.turns||0)>=25],
+['turn250','Reality Bender','Use TURN 250 times',250,s=>(s.st.turns||0)>=250],
+['end','Every Stitch','Finish the story',200,s=>s.end>0],
+['endB','Wren\'s Letter','Reach the true ending',300,s=>(s.end&2)>0],
+['endAB','Both Sides Now','See both endings',200,s=>s.end===3]
+];
+
+/* ---------- PERKS / MISSIONS / XP ---------- */
+let hardMode=false;
+const upMax=id=>{const u=UPS.find(x=>x.id===id);return u&&u.mx||5};
+const PERKS=[
+{id:'over',n:'Overcharge',d:'+30 flip energy capacity',i:'⚡'},
+{id:'siph',n:'Siphon',d:'Close calls refund 15 flip energy',i:'🌀'},
+{id:'magn',n:'Magnet Soul',d:'+70 shard pickup reach',i:'🧲'},
+{id:'skin',n:'Second Skin',d:'Gain a shield right now',i:'🛡️'},
+{id:'greed',n:'Greedy Hands',d:'Shards give double score',i:'💰'},
+{id:'phase',n:'Phase Walker',d:'0.15s invulnerable after each flip',i:'👻'},
+{id:'echo',n:'Echo Flip',d:'Every 8th flip is free',i:'🔁'},
+{id:'slow',n:'Calm Waters',d:'The island runs 8% slower',i:'🐢'},
+{id:'keep',n:'Combo Keeper',d:'Combos last twice as long',i:'⌛'},
+{id:'heart',n:'Heart of the Island',d:'+1 heart, fully healed',i:'❤️'},
+{id:'regen',n:'Overclock',d:'+30% flip recharge speed',i:'🔋'},
+{id:'perf',n:'Perfectionist',d:'PERFECT flips add +3 combo',i:'🎯'},
+{id:'fever',n:'Fever Dreams',d:'Fever fills 40% faster',i:'🔥'},
+{id:'bank',n:'Bounty Hunter',d:'+25 shards at the end of the run',i:'🏴'},
+{id:'gold',n:'Midas Touch',d:'Shards have a 12% chance to be worth 5',i:'✨'},
+{id:'rev',n:'Nine Lives',d:'Gain an extra Second Wind',i:'☯️'}];
+ISL.forEach(I=>{const p=PERKS.find(x=>x.id===I.relic.perk);if(p)I.relic.d=p.d;I.sre=Object.assign({},I,{pal:I.pal2})});
+function xpNeed(l){return 90+45*l}
+function lvlInfo(xp){let l=0;while(xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l:l+1,cur:xp,need:xpNeed(l)}}
+const MIS=[
+{id:'shards',t:'Collect {g} shards',g:[50,100,180],f:r=>r.shards},
+{id:'close',t:'Pull off {g} close calls',g:[6,12,22],f:r=>r.close},
+{id:'flips',t:'Flip {g} times',g:[60,120,220],f:r=>r.flips},
+{id:'meters',t:'Run {g} m in total',g:[1200,2500,4500],f:r=>r.meters},
+{id:'clear',t:'Clear {g} level(s)',g:[1,2,3],f:r=>r.win&&r.mode==='level'?1:0},
+{id:'fever',t:'Trigger Fever {g} time(s)',g:[1,2,3],f:r=>r.fevers},
+{id:'combo',t:'Reach a x{g} combo',g:[2,3,4],max:1,f:r=>r.maxMult},
+{id:'endless',t:'Reach {g} m in one Endless run',g:[500,900,1400],max:1,f:r=>r.mode==='endless'?r.meters:0},
+{id:'perfect',t:'Land {g} PERFECT flips',g:[2,5,9],f:r=>r.perfect}];
+function ensureMissions(){const d=ymd();if(save.mis.date===d&&save.mis.list.length)return;const R=rng(hash('mis'+d)),pool=MIS.slice(),list=[];for(let k=0;k<3;k++){const m=pool.splice(Math.floor(R()*pool.length),1)[0];list.push({id:m.id,goal:m.g[k],reward:[45,80,140][k],prog:0,claimed:0})}save.mis={date:d,list,bonus:0}}
+function updateMissions(r){ensureMissions();for(const m of save.mis.list){if(m.prog>=m.goal)continue;const def=MIS.find(x=>x.id===m.id);if(!def)continue;const v=def.f(r)||0;m.prog=Math.min(m.goal,def.max?Math.max(m.prog,v):m.prog+v);if(m.prog>=m.goal){save.st.missions++;toast('✔ Mission complete: '+def.t.replace('{g}',m.goal))}}}
+function claimable(){ensureMissions();return save.mis.list.some(m=>m.prog>=m.goal&&!m.claimed)}
+
+/* ---------- GENERATOR ---------- */
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function zoneAt(zs,x){for(let i=0;i<zs.length;i++){const z=zs[i];if(x>=z[0]&&x<=z[1])return true}return false}
+function zoneNear(zs,x){for(let i=0;i<zs.length;i++){const z=zs[i];if(x>=z[0]-120&&x<=z[1]+220)return true}return false}
+const HAZ={spike:1,block:1,pit:1,saw:1};
+function newGen(seed,gims){return{R:rng(hash(seed)),x:700,lane:0,m:BASE.mm,gims,objs:[],zones:[],nextZone:1500,shardCount:0}}
+function genTo(st,xEnd,diffAt,speedAt,limit){
+ const R=st.R,has=k=>st.gims.indexOf(k)>=0;
+ const regen=(has('drain')?24:34)*.9,COST=has('ink')?35:BASE.cost;
+ const types=[['spike',5],['block',4],['pit',3]];if(has('saw'))types.push(['saw',7]);
+ const rnd=(a,b)=>a+R()*(b-a);
+ const pickW=arr=>{let t=0;for(const a of arr)t+=a[1];let r=R()*t;for(const a of arr){r-=a[1];if(r<=0)return a[0]}return arr[0][0]};
+ let guard=0;
+ while(st.x<xEnd&&(limit==null||st.x<limit-560)&&guard++<4000){
+  const dfc=diffAt(st.x),v0=speedAt(st.x);
+  if(has('surge')&&st.x>=st.nextZone){const len=rnd(500,950);st.zones.push([st.x+250,st.x+250+len]);st.nextZone=st.x+250+len+rnd(1300,2800)}
+  const v=v0*(zoneNear(st.zones,st.x+150)?1.42:1);
+  const minT=lerp(.62,.44,dfc),exT=()=>rnd(0,lerp(.8,.16,dfc)),pSw=lerp(.55,.88,dfc);
+  const pickLane=()=>R()<pSw?st.lane:1-st.lane;
+  const wid=t=>t==='spike'?24*(1+Math.floor(R()*(1+dfc*3))):t==='block'?Math.round(rnd(36,64)):t==='pit'?Math.round(rnd(80,100+dfc*60)):44;
+  const fillShards=(x0,x1,la,lb,hz)=>{
+   if(R()>=.14){const a=x0+34,b=x1-34;if(b-a>=20){const n=Math.min(7,Math.floor((b-a)/40)+1),cnt=Math.max(1,Math.round(n*rnd(.5,1))),sx=a+(b-a-(cnt-1)*40)*R();
+    for(let i=0;i<cnt;i++){const xx=sx+i*40,ln=(la!==lb&&xx<(x0+x1)/2)?la:lb;st.objs.push({t:'shard',lane:ln,x:xx,w:0,gold:R()<.04?1:0});st.shardCount++}
+    if(R()<.07&&b-a>120){const pk=pickW([['shield',3],['magnet',3],['refill',2],['slow',2]]);st.objs.push({t:'pow',k:pk,lane:lb,x:(a+b)/2,w:0})}}}
+   if(R()<.14*(.5+dfc)){const rx=x1-120;if(rx>x0+70){for(let i=0;i<3;i++){st.objs.push({t:'shard',lane:hz,x:rx+i*28,w:0});st.shardCount++}}}
+  };
+  const place=(lane,type,w,minGap,exGap,extraCost)=>{
+   const need=(1-lane)!==st.lane;let gT=minGap+exGap;if(!need&&!extraCost)gT=Math.max(.14,gT*.5);
+   let mm=Math.min(100,st.m+regen*gT);
+   if(need||extraCost){const nd=COST+10;if(mm<nd){gT+=(nd-mm)/regen;mm=nd}mm-=COST}
+   const x0=st.x,x=x0+gT*v,o={t:type,lane,x,w};
+   if(type==='saw'){o.k=.03+R()*.012}
+   st.objs.push(o);fillShards(x0,x,st.lane,need?1-lane:st.lane,lane);
+   st.m=Math.min(100,mm+regen*(w/v));st.x=x+w;st.lane=1-lane;return o};
+  const mw=[['single',5],['long',1.2+(dfc<.35?1:0)],['dbl',1+dfc*1.2]];
+  if(dfc>=.06)mw.push(['zig',.6+dfc*1.7]);
+  if(has('pads')){mw.push(['padA',1.8]);if(dfc>.15)mw.push(['padT',1.4])}
+  const m=pickW(mw);
+  if(m==='single'){const t=pickW(types);place(pickLane(),t,wid(t),minT,exT(),false)}
+  else if(m==='long'){const t=pickW(types.filter(a=>a[0]!=='saw'));place(pickLane(),t,Math.round(rnd(240,420)),minT,exT(),false)}
+  else if(m==='dbl'){const l=pickLane();let t=pickW(types);place(l,t,wid(t),minT,exT(),false);t=pickW(types);place(l,t,wid(t),.26,rnd(.04,.3),false)}
+  else if(m==='zig'){const n=3+Math.floor(R()*(1+dfc*2.5)),mt=lerp(.62,.46,dfc);for(let k=0;k<n;k++){let t=R()<.6?'spike':'block';if(has('saw')&&R()<.4)t='saw';place(st.lane,t,t==='spike'?24*(1+Math.floor(R()*2)):t==='saw'?44:Math.round(rnd(36,52)),mt,0,false)}}
+  else if(m==='padA'){const l=st.lane,t=pickW(types),px0=st.x,o=place(l,t,wid(t),minT+.25,exT(),false),px=o.x-85-R()*40;if(px>px0+50)st.objs.push({t:'pad',lane:l,x:px,w:44})}
+  else{const l=st.lane,px=st.x+v*rnd(.45,.8);st.objs.push({t:'pad',lane:l,x:px,w:44,trap:1});st.x=px+44;const t=pickW(types);place(1-l,t,wid(t),.45,exT()*.5,true)}
+  if(has('decoy')&&R()<.4){for(let i=st.objs.length-1;i>=0&&i>st.objs.length-10;i--){const lo=st.objs[i];if(HAZ[lo.t]&&lo.t!=='pit'){st.objs.push({t:'decoy',lane:1-lo.lane,x:lo.x,w:lo.t==='saw'?44:lo.w,dt:lo.t==='saw'?'spike':lo.t});break}}}
+ }
+}
+function levelCfg(id,hard){const nd=nodeInfo(id),i=nd.i,j=nd.j,kind=nd.kind,boss=kind==='boss',sec=kind==='sec',bon=kind==='bon',mini=kind==='mini',quest=kind==='quest';
+ const G=k=>Math.round((i*25+k)*99/374);
+ let n=G(Math.min(j,24)),qt='';
+ if(sec)n=Math.min(108,G(24)+10);else if(mini)n=Math.min(108,G(MINI_AT[nd.x])+8);else if(quest){n=Math.min(108,G(QUEST_AT[nd.x])+8);qt=OPT[i].q[nd.x][2]}
+ let v0=(205+n*1.6+(boss?8:0)+(sec?6:0)+(mini?6:0)+(quest?2:0))*(hard?1.14:1),T=26+n*.3+(boss?12:0)+(sec?10:0)+(mini?8:0)+(quest?4:0),base=.03+.8*(n/99)+(boss?.05:0)+(sec?.05:0)+(mini?.07:0)+(quest?.03:0)+(hard?.06:0),free=false,bt='';
+ if(qt==='S')v0*=1.17;
+ if(bon){bt=ISL[i].bonus;T=24;if(bt==='rush'){v0=235+i*4;base=.14+i*.01;free=true}else if(bt==='gauntlet'){v0=268+i*3;base=.8}else if(bt==='rhythm'){v0=225+i*4;free=true}else{v0=238+i*2;base=.45}}
+ return{id,n,r:i,i,j,kind,nd,boss,sec,bon,mini,quest,qt,bt,free,v0,D:Math.round(v0*T/10)*10,base}}
+function buildLevel(id,hard){const c=levelCfg(id,hard),I=ISL[c.r],D=c.D;
+ let gims=I.gim;if(c.bon)gims=c.bt==='gauntlet'?['saw']:c.bt==='phantom'?['decoy','fog']:[];
+ if(c.qt==='I')gims=gims.concat(['ink']);
+ const st=newGen('lvl'+id+(hard?'h':''),gims);
+ if(c.bt==='rhythm'){const R=st.R,gap=.55*c.v0;let x=420,s=0;while(x<D-260){st.objs.push({t:'spike',lane:s,x,w:26});
+   st.objs.push({t:'shard',lane:1-s,x:x+gap/2+13,w:0});st.shardCount++;x+=gap;s=R()<.78?1-s:s}}
+ else genTo(st,D,x=>clamp(c.base+.17*(x/D),0,1),()=>c.v0,D);
+ if(c.bt==='gauntlet'){st.objs=st.objs.filter(o=>o.t!=='shard'&&o.t!=='pow');st.shardCount=0}
+ const dense=(step,run)=>{for(let x=380,k=0;x<D-200;x+=step,k++){const L=Math.floor(k/run)%2;if(!st.objs.some(o=>HAZ[o.t]&&o.lane===L&&x>o.x-40&&x<o.x+o.w+40)){st.objs.push({t:'shard',lane:L,x,w:0});st.shardCount++}}};
+ if(c.bt==='rush')dense(40,6);
+ if(c.qt==='G')dense(48,5);
+ if(c.kind==='lvl'&&FRAG_AT.indexOf(c.j)>=0){const k=FRAG_AT.indexOf(c.j),key=c.i+'-'+k;if(!save.frag[key]){
+  const H=st.objs.filter(o=>(o.t==='spike'||o.t==='block')&&o.x>D*.3&&o.x<D-250).sort((a,b)=>a.x-b.x);let pick=null;
+  for(let tier=0;tier<3&&!pick;tier++){for(const o of H){if(o.x<D*(.42+.1*k)&&tier<2)continue;const fx=o.x-28;
+    const ok1=!st.objs.some(q=>HAZ[q.t]&&q!==o&&q.lane===o.lane&&q.x+q.w>fx-90&&q.x<o.x);
+    const ok2=!st.objs.some(q=>HAZ[q.t]&&q.lane!==o.lane&&q.x+q.w>fx-120&&q.x<o.x+20);
+    if((tier===0&&ok1&&ok2)||(tier===1&&ok1)||tier===2){pick=o;break}}}
+  if(pick)st.objs.push({t:'frag',k,key,lane:pick.lane,x:pick.x-28,w:0})}}
+ st.objs.sort((a,b)=>a.x-b.x);
+ return{c,objs:st.objs,zones:st.zones,shardTotal:st.shardCount,D,gims}}
+
+const endSpeed=x=>215+Math.min(205,x*.0075),endDiff=x=>clamp(.04+x/38000,0,1),ENDR=4200;
+const costOf=re=>re.gim.indexOf('ink')>=0?35:BASE.cost;
+
+/* ---------- GAME STATE ---------- */
+let G=null,lastRun=null,lastStart={mode:'level',n:0};
+const A={d:0,lane:0,flipFrom:1,fp:1,re:REALMS[0],objs:[],idx:0,zones:[],state:'attract',time:0,parts:[],pops:[],flash:0,inv:0,shield:false,hearts:3,maxH:3,v:200,px:100,y0:300,yT:270,yB:330,att:0};
+let toastQ=0;
+function toast(h){const tc=$('#toasts');while(tc.children.length>=3)tc.firstChild.remove();const d=document.createElement('div');d.className='toast';d.innerHTML=h;$('#toasts').appendChild(d);setTimeout(()=>d.remove(),3400)}
+
+function startRun(mode,n){
+ audioInit();lastStart={mode,n:n||0};const up=save.up,sk=SKINS[save.skin];
+ const g={mode,n:n||0,hard:mode==='level'&&hardMode,sk,state:'ready',d:0,lane:0,flipFrom:1,fp:1,flipCD:0,mm:BASE.mm+12*up.core+(sk.mmb||0),regen:BASE.regen*(1+.08*up.charge),cost:BASE.cost,
+  hearts:mode==='level'?3+up.heart:1,maxH:1,inv:0,shield:up.shell>0,shNext:0,magnetR:14*up.magnet+(sk.mr||0),shards:0,bonus:0,combo:0,comboT:0,mult:1,close:0,flips:0,time:0,dmg:0,magT:0,slowT:0,vm:1,v:200,
+  parts:[],pops:[],shake:0,flash:0,flashC:'#fff',deny:0,banner:null,dead:0,shown:0,idx:0,px:120,y0:300,yT:270,yB:330,cpitch:0,cpT:0,trail:0,lt:3,maxMult:1,
+  fev:0,feverT:0,feverRate:(1+.1*up.feverfuel)*(sk.fv||1),feverDur:8+.8*up.fevertime,fevers:0,phase:0,pk:{},npk:0,revives:Math.ceil(up.wind/2),perfect:0,bestPassed:0,bestX:0,nextDraft:1000,turn:0,tcost:85,tgain:1+.12*(up.turn||0),turns:0};
+ g.maxH=g.hearts;g.meter=g.mm;
+ if(mode==='level'){const L=buildLevel(n,g.hard);g.objs=L.objs;g.zones=L.zones;g.D=L.D;g.sTot=L.shardTotal;g.v0=L.c.v0;g.v=g.v0;g.rI=L.c.r;g.nd=L.c.nd;g.freeFlip=L.c.free;g.qt=L.c.qt;g.re=L.c.sec?ISL[g.rI].sre:(L.gims!==ISL[g.rI].gim?Object.assign({},ISL[g.rI],{gim:L.gims}):ISL[g.rI]);g.cost=costOf(g.re);g.bossPh=0;g.bossRoar=0;g.fragGot=0;A.lock=null}
+ else{g.gen=newGen(mode==='daily'?'daily'+ymd():'endless'+(Math.random()*1e9|0),REALMS[0].gim);g.objs=[];g.zones=g.gen.zones;g.rI=0;g.re=REALMS[0];g.bestX=10*(mode==='endless'?save.endless:(save.dly.date===ymd()?(save.dly.bm||0):0));G=g;ensureGen()}
+ G=g;ui.innerHTML='';pb.style.display='flex';tb.style.display='flex';
+ for(let i=0;i<up.slots;i++)applyPerk(PERKS[Math.floor(Math.random()*PERKS.length)].id,true);
+ (save.relic.eq||[]).forEach(i=>{const I=ISL[i];if(I){applyPerk(I.relic.perk,true);if(save.mast[i])applyPerk(I.relic.perk,true)}});
+ if(g.nd&&g.nd.kind==='quest'&&g.qt==='F'){g.hearts=1;g.maxH=1;g.shield=false;g.revives=0;g.shNext=0}
+}
+function ensureGen(){const g=G,gn=g.gen;if(!gn)return;let n=0;while(gn.x<g.d+2300&&n++<12){const ri=Math.floor(gn.x/ENDR)%REALMS.length;gn.gims=REALMS[ri].gim;const before=gn.objs.length;genTo(gn,gn.x+700,endDiff,endSpeed);const chunk=gn.objs.splice(before);chunk.sort((a,b)=>a.x-b.x);for(const o of chunk)g.objs.push(o)}
+ if(g.idx>400){g.objs.splice(0,g.idx-60);g.idx=60}
+ while(g.zones.length&&g.zones[0][1]<g.d-2500)g.zones.shift()}
+function startPlay(){const g=G;g.state='play';(mSet=(g.re.i||0)%3,musicOn(g.re.root));if(g.mode==='level'&&g.n<2)g.hintT=7}
+function addPop(txt,col,big){const g=G;g.pops.push({t:txt,x:g.px,y:g.y0-120,l:1.1,c:col||'#fff',b:big?1:0})}
+function burst(x,y,n,col,spd,life){const g=G;if(!g||!save.set.fx&&n>8)n=Math.min(n,8);for(let i=0;i<n;i++){const a=Math.random()*6.283,s=(.3+Math.random())*spd;g.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:life||.6,m:life||.6,c:col,s:2+Math.random()*2.5})}}
+function ringFx(col){const g=G,y=g.y0-BAND/2-20;for(let i=0;i<14;i++){const a=i/14*6.283;g.parts.push({x:g.px,y,vx:Math.cos(a)*170,vy:Math.sin(a)*170*.7,l:.35,m:.35,c:col,s:3})}}
+function addB(v){const g=G;g.bonus+=Math.round(v*(g.feverT>0?2:1))}
+function addFever(x){const g=G;if(g.feverT>0)return;g.fev=Math.min(100,g.fev+x*g.feverRate);if(g.fev>=100){g.feverT=g.feverDur;g.fevers++;save.st.fevers++;g.banner={t:2,txt:'FEVER!',sub:'infinite flips · x2 score · untouchable'};sfx('realm');g.flash=.5;g.flashC='#ff3df0';vib([30,30,60])}}
+function applyPerk(id,free){const g=G;g.pk[id]=(g.pk[id]||0)+1;g.npk++;if(!free)save.st.perks++;
+ if(id==='over'){g.mm+=30;g.meter+=30}else if(id==='magn')g.magnetR+=70;else if(id==='skin')g.shield=true;else if(id==='heart'){g.maxH++;g.hearts=g.maxH}else if(id==='regen')g.regen*=1.3;else if(id==='fever')g.feverRate*=1.4;else if(id==='rev')g.revives++}
+function openDraft(){const g=G;g.state='draft';const pool=PERKS.slice(),c=[];for(let i=0;i<3;i++)c.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+ show('<div class="in"><div class="big2" style="font-size:26px">CHOOSE A PERK</div><div class="small">Lasts until this run ends · perks stack</div>'+c.map(p=>'<button class="up" data-a="perk" data-id="'+p.id+'" style="text-align:left;width:100%"><span style="font-size:30px">'+p.i+'</span><div class="t"><b>'+p.n+(g.pk[p.id]?' (x'+(g.pk[p.id]+1)+')':'')+'</b><div>'+p.d+'</div></div></button>').join('')+'</div>','ov');sfx('realm')}
+function doFlip(free){
+ const g=G;if(g.flipCD>0||g.state!=='play')return false;
+ const fv=g.feverT>0||g.freeFlip;
+ if(!free&&!fv&&g.meter<g.cost){g.deny=.4;sfx('deny');return false}
+ if(!free&&!fv){g.meter-=g.cost;if(g.pk.echo&&(g.flips+1)%8===0){g.meter+=g.cost;addPop('ECHO!','#9a8cff')}}
+ g.flipFrom=g.lane;g.lane^=1;g.fp=0;g.flipCD=.09;
+ g.phase=Math.max(g.phase,(g.pk.phase||0)*.15+.04*save.up.phase+(g.sk.ph||0));
+ if(free){save.st.pads++;sfx('pad');addPop('PAD!','#27f3ff');addFever(5);addTurn(6)}
+ else{g.flips++;save.st.flips++;sfx('flip',g.lane);
+  let best=1e9;for(let i=g.idx;i<g.objs.length;i++){const q=g.objs[i];if(q.x>g.d+130)break;if(q.lane===g.flipFrom&&HAZ[q.t]){const dx=q.x-g.d;if(dx>-8)best=Math.min(best,dx)}}
+  if(best<75){const perfect=best<34;g.close++;if(perfect){g.perfect++;save.st.perfect++}
+   g.combo+=1+(perfect?3*(g.pk.perf||0):0);g.comboT=6*(1+(g.pk.keep||0))+(g.sk.ct||0);g.mult=1+Math.min(5,Math.floor(g.combo/3));if(g.mult>g.maxMult)g.maxMult=g.mult;if(g.mult>=6)save.st.x6=1;
+   addB((perfect?40:25)*g.mult*(g.sk.cb||1));const rf=(g.pk.siph||0)*15+4*save.up.siphon;if(rf)g.meter=Math.min(g.mm,g.meter+rf);addFever(perfect?18:10);addTurn(perfect?18:10);
+   addPop(perfect?'PERFECT!':'CLOSE!',perfect?'#ff3df0':'#ffe27a',perfect);sfx('close');g.shake=Math.max(g.shake,perfect?.25:.12);vib(12)}}
+ ringFx(free?'#27f3ff':g.re.pal.acc);return true}
+function collect(q){const g=G;q.got=1;let n=q.gold?5:1;if(!q.gold){if(g.pk.gold&&Math.random()<.12*g.pk.gold)n=5;else if(Math.random()<.06*save.up.lucky)n=2}
+ g.shards+=n;addTurn(n);addB(10*g.mult*n*(1+(g.pk.greed||0)));addFever(n>=5?10:3);g.cpitch=g.cpT>0?g.cpitch+1:0;g.cpT=.7;sfx('coin',g.cpitch);burst(g.px,g.y0-BAND/2-28,n>=5?12:5,n>=5?'#ffd24a':'#7dffea',90,.4);if(n>=5)addPop('GOLD +5','#ffd24a');else if(n>1)addPop('x2 SHARD!','#7dffea')}
+function addTurn(x){const g=G;if(g)g.turn=Math.min(100,g.turn+x*g.tgain)}
+function turnNow(){const g=G;if(!g||g.state!=='play'||g.turn<g.tcost)return;g.turn-=g.tcost;
+ const HZ=t=>t==='spike'||t==='block'||t==='pit'||t==='saw';
+ const clean=c=>!g.objs.some(o=>HZ(o.t)&&o.x<=c+130&&o.x+(o.w||30)>=c-130);
+ let a=g.d+70,e=g.d+560;while(a<g.d+260&&!clean(a))a+=15;while(e<g.d+760&&!clean(e))e+=15;
+ for(let i=g.idx;i<g.objs.length;i++){const q=g.objs[i];if(q.x>e)break;if(q.x<a)continue;q.lane^=1;q.tn=1}
+ g.turns++;save.st.turns=(save.st.turns||0)+1;ringFx('#ff9af0');g.flash=.45;g.flashC='#ffffff';g.shake=.3;addPop('TURNED!','#ff9af0',1);sfx('realm');vib([20,30,20]);
+ cv.style.transition='filter .1s';cv.style.filter='invert(1)';setTimeout(()=>{cv.style.transition='filter .4s';cv.style.filter='none'},140);addFever(8)}
+function collectFrag(q){const g=G;q.got=1;g.fragGot++;const I=ISL[g.rI];if(!save.frag[q.key]){save.frag[q.key]=1;persist()}
+ sfx('realm');g.flash=.5;g.flashC='#ffe27a';addPop('MEMORY FOUND','#ffe27a',1);burst(g.px,g.y0-BAND/2-28,24,'#ffe27a',220,.8);vib([20,20,40]);
+ setTimeout(()=>toast('◈ '+I.frags[q.k]),300);checkAch()}
+function hit(){const g=G;if(g.inv>0||g.phase>0||g.feverT>0||g.state!=='play')return;g.combo=0;g.mult=1;g.comboT=0;g.dmg++;
+ if(g.shield){g.shield=false;g.inv=1.1;g.shNext=g.d+(SHELL_INT[save.up.shell]||1e9);sfx('shield');burst(g.px,g.y0-BAND/2-20,16,'#7ff',220,.5);addPop('SHIELD BROKE','#7ff6ff');g.shake=.35;vib(30);return}
+ g.hearts--;g.inv=1.5;g.shake=.5;g.flash=.5;g.flashC='#ff2f4a';sfx('hit');vib(60);burst(g.px,g.y0-BAND/2-20,18,g.re.pal.haz,260,.6);
+ if(g.hearts<=0){
+  if(g.revives>0){g.revives--;g.hearts=1;g.inv=2.4;g.flash=.7;g.flashC='#ffffff';save.st.revives++;sfx('pow');addPop('SECOND WIND!','#7ff6ff',1);burst(g.px,g.y0-BAND/2-20,30,'#7ff6ff',300,.8);return}
+  g.state='dead';g.dead=0;musicOff();sfx('die');burst(g.px,g.y0-BAND/2-20,40,SKINS[save.skin].c1,330,.9);vib([60,40,100])}}
+function pause(){const g=G;if(!g||(g.state!=='play'&&g.state!=='ready'))return;g._ps=g.state;g.state='pause';musicOff();show('<div class="in"><div class="big2">PAUSED</div><button class="btn big" data-a="resume">RESUME</button><button class="btn" data-a="restart">RESTART</button><button class="btn" data-a="quit">QUIT</button></div>','ov')}
+function resume(){const g=G;if(!g||g.state!=='pause')return;g.state=g._ps;ui.innerHTML='';if(g.state==='play')(mSet=(g.re.i||0)%3,musicOn(g.re.root))}
+function input(){const g=G;if(!g)return;if(g.state==='ready'){startPlay();return}if(g.state==='play')doFlip(false)}
+
+/* ---------- UPDATE ---------- */
+function updFX(dt){const g=G||A;for(let i=g.parts.length-1;i>=0;i--){const p=g.parts[i];p.l-=dt;if(p.l<=0){g.parts.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt}
+ for(let i=g.pops.length-1;i>=0;i--){const p=g.pops[i];p.l-=dt;p.y-=40*dt;if(p.l<=0)g.pops.splice(i,1)}
+ g.shake=Math.max(0,g.shake-dt*1.6);g.flash=Math.max(0,g.flash-dt*1.8);if(g.banner){g.banner.t-=dt;if(g.banner.t<=0)g.banner=null}}
+function updA(dt){A.time+=dt;A.d+=170*dt;A.re=A.lock||REALMS[REALMS.length-1];if(A.fp<1)A.fp=Math.min(1,A.fp+dt/.16);A.att-=dt;if(A.att<=0){A.att=1.1+Math.random()*.8;A.flipFrom=A.lane;A.lane^=1;A.fp=0}A.shake=0;A.flash=Math.max(0,A.flash-dt)}
+function update(dt){
+ const g=G;
+ if(g.state==='dead'||g.state==='done'){g.dead+=dt;updFX(dt);g.fp=Math.min(1,g.fp+dt/.16);if(g.dead>.95&&!g.shown){endRun(g.state==='done')}return}
+ if(g.state!=='play'){if(g.state==='ready')g.fp=Math.min(1,g.fp+dt/.16);updFX(dt);return}
+ g.time+=dt;
+ const base=g.mode==='level'?g.v0:endSpeed(g.d),zt=zoneAt(g.zones,g.d)?1.35:1;g.vm+=(zt-g.vm)*Math.min(1,dt*3.5);
+ const sp=base*g.vm*(g.slowT>0?.68:1)*Math.pow(.92,g.pk.slow||0)*(g.feverT>0?1.12:1);g.v=sp;g.d+=sp*dt;
+ if(g.fp<1)g.fp=Math.min(1,g.fp+dt/.16);
+ const drain=g.re.gim.indexOf('drain')>=0?.7:1;g.meter=Math.min(g.mm,g.meter+g.regen*drain*dt);if(g.freeFlip)g.meter=g.mm;
+ g.flipCD-=dt;g.inv-=dt;g.phase-=dt;g.magT-=dt;g.slowT-=dt;g.deny-=dt;g.cpT-=dt;if(g.hintT)g.hintT-=dt;
+ if(g.feverT>0){g.feverT-=dt;g.meter=g.mm;if(g.feverT<=0){g.feverT=0;g.fev=0;addPop('FEVER OVER','#fff')}}else if(g.fev>0)g.fev=Math.max(0,g.fev-dt*1.2);
+ if(g.comboT>0){g.comboT-=dt;if(g.comboT<=0){g.combo=0;g.mult=1}}
+ if(g.lane===1)addTurn(2.5*dt);
+ {const r=g.turn>=g.tcost;tb.style.setProperty('--p',Math.floor(g.turn));if(r!==!!g._tr){g._tr=r;tb.classList.toggle('rdy',r);if(r&&!save.seen.turnhint){save.seen.turnhint=1;persist();g.banner={t:3.2,txt:'TURN READY',sub:'tap TURN to flip the hazards ahead inside-out'}}}}
+ if(save.up.shell>=2&&!g.shield&&g.shNext>0&&g.d>=g.shNext){g.shield=true;g.shNext=0;addPop('SHIELD READY','#7ff6ff');sfx('shield')}
+ if(g.mode!=='level'){ensureGen();const ri=Math.floor(g.d/ENDR)%REALMS.length;if(ri!==g.rI){g.rI=ri;g.re=REALMS[ri];g.cost=costOf(g.re);mRoot=g.re.root;mSet=g.rI%3;g.banner={t:2.6,txt:g.re.n,sub:g.re.sub};sfx('realm');g.flash=.6;g.flashC='#fff'}
+  if(g.bestX>0&&!g.bestPassed&&g.d>g.bestX){g.bestPassed=1;addPop('NEW BEST!','#ffd24a',1);sfx('realm');g.flash=.4;g.flashC='#ffd24a'}
+  if(g.d>=g.nextDraft){g.nextDraft+=2100;openDraft();return}}
+ if(g.nd&&(g.nd.kind==='boss'||g.nd.kind==='mini')){g.bossRoar-=dt;if(g.taunt)g.taunt.t-=dt;const ph=Math.floor(g.d/g.D*6);if(ph>g.bossPh){g.bossPh=ph;g.shake=Math.max(g.shake,.45);g.bossRoar=.6;sfx('shield');const bl=g.nd.kind==='mini'?['b|Not bad.','b|Turn back.','b|You can still leave.','b|Mine now.']:ISL[g.rI].story.pre.filter(x=>x.indexOf('b|')===0);if(bl.length)g.taunt={s:bl[(ph-1)%bl.length].slice(2),t:3}}}
+ g.trail-=dt;if(g.trail<=0){g.trail=.045;const c=SKINS[save.skin];g.parts.push({x:g.px-10,y:g.y0-BAND/2-6+(Math.random()*10-5)*(g.lane?-1:1),vx:-g.v*.35,vy:-10,l:.3,m:.3,c:g.feverT>0?'hsl('+((g.time*500)%360)+',100%,65%)':(c.rb?'#fff':c.c1),s:g.feverT>0?3.4:2.4})}
+ if(g.re.gim.indexOf('storm')>=0&&save.set.fx){g.lt-=dt;if(g.lt<=0){g.lt=2.5+Math.random()*4;g.flash=.55;g.flashC='#cfe0ff'}}
+ const o=g.objs;while(g.idx<o.length&&o[g.idx].x+o[g.idx].w<g.d-520)g.idx++;
+ const p0=g.d-9,p1=g.d+9,mg=g.magT>0||g.feverT>0;
+ for(let i=g.idx;i<o.length;i++){const q=o[i];if(q.x>g.d+260)break;
+  switch(q.t){
+   case 'shard':if(!q.got&&((q.lane===g.lane&&Math.abs(q.x-g.d)<24+g.magnetR)||(mg&&Math.abs(q.x-g.d)<150)))collect(q);break;
+   case 'pow':if(!q.got&&((q.lane===g.lane&&Math.abs(q.x-g.d)<28)||(mg&&Math.abs(q.x-g.d)<100))){q.got=1;sfx('pow');addFever(6);
+     if(q.k==='shield'){g.shield=true;addPop('SHIELD!','#7ff6ff')}else if(q.k==='magnet'){g.magT=7+save.up.pro+(g.sk.pw||0);addPop('MAGNET!','#ff5ad1')}else if(q.k==='refill'){g.meter=g.mm;addPop('FULL CHARGE!','#ffe14a')}else{g.slowT=4.5+.7*save.up.pro+.6*(g.sk.pw||0);addPop('SLOW-MO!','#9a8cff')}
+     burst(g.px,g.y0-BAND/2-28,10,'#fff',160,.5)}break;
+   case 'spike':case 'block':case 'pit':if(q.lane===g.lane&&p1>q.x+3&&p0<q.x+q.w-3)hit();break;
+   case 'saw':if(p1>q.x+2&&p0<q.x+q.w-2){const m=Math.cos((q.x+q.w/2-g.d)*q.k);if((m>.45&&q.lane===g.lane)||(m<-.45&&q.lane!==g.lane))hit()}break;
+   case 'frag':if(!q.got&&q.lane===g.lane&&Math.abs(q.x-g.d)<34+g.magnetR)collectFrag(q);break;
+   case 'pad':if(!q.used&&q.lane===g.lane&&p1>q.x&&p0<q.x+q.w){q.used=1;doFlip(true)}break;
+  }
+  if(g.state!=='play')return}
+ if(g.mode==='level'&&g.d>=g.D){g.state='done';g.dead=0;musicOff();sfx('win');burst(g.px,g.y0-60,50,'#ffe27a',300,1.1);burst(g.px,g.y0-60,30,'#ff3df0',280,1.1);vib([30,30,60])}
+ updFX(dt);
+}
+
+/* ---------- END OF RUN ---------- */
+function nextGoal(){let b=null;for(const u of UPS){const l=save.up[u.id];if(l>=upMax(u.id))continue;const c=u.cost[l];if(!b||c<b.c)b={c,n:u.n,l:l+1}}if(!b)return'';const need=b.c-save.shards;return need<=0?'You can afford <b>'+b.n+' Lv '+b.l+'</b> — visit Upgrades!':'<b>'+need+' ◆</b> to '+b.n+' Lv '+b.l}
+function endRun(win){
+ const g=G;g.shown=1;musicOff();if(win&&g.nd&&g.nd.kind==='quest'&&g.qt==='G'&&g.sTot&&g.shards<Math.ceil(.65*g.sTot)){win=false;g._qf=1}
+ pb.style.display='none';tb.style.display='none';
+ const st=save.st;st.runs++;st.shards+=g.shards;st.close+=g.close;const meters=Math.floor(g.d/10);st.meters+=meters;if(!win)st.deaths++;
+ const score=meters+g.bonus,oldBest=save.endless;let earn=g.shards,stars=0,best=false,note='',crownNew=false;
+ if(g.hard)earn+=g.shards;
+ lastRun={mode:g.mode,win,dmg:g.dmg,close:g.close,meters,shards:g.shards,flips:g.flips,fevers:g.fevers,perfect:g.perfect,maxMult:g.maxMult};
+ let xp=Math.floor(meters/2+g.shards*2+g.close*4+g.fevers*20);
+ if(g.mode==='level'){
+  const n=g.n,old=save.stars[n]||0;
+  if(win){stars=1;if(!g.sTot||g.shards>=Math.ceil(.7*g.sTot))stars++;if(g.dmg===0)stars++;if(old===0)st.levels++;if(stars>old){save.stars[n]=stars;earn+=(old===0?30:0)+20*(stars-old)}
+   if(g.hard&&!save.crown[n]){save.crown[n]=1;st.crowns++;earn+=40;crownNew=true}xp+=40+stars*15}
+  if(score>(save.best[n]||0)){save.best[n]=score;best=true}
+ }else{
+  if(meters>save.endless&&g.mode==='endless'){save.endless=meters;best=true}
+  if(g.mode==='daily'){const dd=ymd();if(save.dly.date!==dd)save.dly={date:dd,best:0,done:0,bm:0};if(score>save.dly.best){save.dly.best=score;best=true}if(meters>(save.dly.bm||0))save.dly.bm=meters;if(!save.dly.done){save.dly.done=1;earn+=50;st.daily++;note='<div class="small">Daily bonus +50 ◆</div>'}}
+ }
+ const li0=lvlInfo(save.xp).l;
+ earn=Math.round(earn*(1+.1*save.up.bank+(g.sk.sb||0)+.01*(li0-1)))+25*(g.pk.bank||0);
+ save.xp+=xp;const li1=lvlInfo(save.xp).l;let lvlTxt='';
+ if(li1>li0){const b=30*(li1-li0);earn+=b;lvlTxt='<div class="small" style="color:#ffe27a;font-size:15px">LEVEL UP! You are Lv '+li1+' (+'+b+' ◆)</div>'}
+ updateMissions(lastRun);save.shards+=earn;const scn=(g.mode==='level'&&win)?storyHooks(g):[];
+ const ng=nextGoal(),tail='<div class="stat"><span>XP</span><b>+'+xp+'</b></div>'+lvlTxt+(ng?'<div class="small">Next goal: '+ng+'</div>':'');
+ let html;
+ if(g.mode==='level'){
+  const re=REALMS[g.rI],n=g.n,nx=nextNode(n),nd=g.nd;
+  html='<div class="in"><div class="big2">'+(win?(nd.kind==='boss'?'GUARDIAN DEFEATED':nd.kind==='mini'?'MINI BOSS DOWN':nd.kind==='quest'?'QUEST COMPLETE':'LEVEL CLEAR'):(g._qf?'QUEST INCOMPLETE':'WIPED OUT'))+'</div><div class="small">'+re.n+' '+nodeLabel(n)+(nd.kind==='boss'?' · Guardian Run':nd.kind==='sec'?' · Secret':nd.kind==='bon'?' · Bonus':nd.kind==='mini'?' · Mini Boss':nd.kind==='quest'?' · Side Quest':'')+(g.hard?' · HARD':'')+'</div>'
+  +(win?'<div class="stars">'+[0,1,2].map(i=>'<i class="'+(i<stars?'':'off')+'">★</i>').join('')+'</div><div class="small">'+(stars<3?'★★ needs 70% shards · ★★★ needs no damage':'Flawless!')+'</div>'+(g.hard?'<div class="small" style="color:#ffd24a;font-size:14px">♛ HARD MODE '+(crownNew?'CROWN EARNED!':'CLEARED')+'</div>':''):(g._qf?'<div class="small">Collect 65% of the shards ('+Math.floor(g.shards/g.sTot*100)+'% this time)</div>':'<div class="small">Reached '+Math.min(100,Math.floor(g.d/g.D*100))+'% of the level</div>'))
+  +(g.fragGot?'<div class="small" style="color:#ffe27a;font-size:14px">◈ Memory Fragment found ('+fragCount(g.rI)+'/3)</div>':'')
+  +'<div class="stat"><span>Score'+(best?' (new best!)':'')+'</span><b>'+score+'</b></div><div class="stat"><span>Shards</span><b>+'+earn+' ◆</b></div><div class="stat"><span>Close calls</span><b>'+g.close+'</b></div>'+tail
+  +(win&&nx!=null&&nodeUnlocked(nx)?'<button class="btn big" data-a="next">NEXT ▶</button>':'')+'<button class="btn'+(win?'':' big')+'" data-a="retry">'+(win?'REPLAY':'RETRY')+'</button><button class="btn" data-a="levels" data-r="'+g.rI+'">ISLAND</button></div>';
+ }else{
+  const close=g.mode==='endless'&&!best&&oldBest>0&&meters>=oldBest*.7?'<div class="small" style="color:#ffe27a;font-size:15px">Only '+(oldBest-meters)+' m short of your best!</div>':'';
+  html='<div class="in"><div class="big2">'+(g.mode==='daily'?'DAILY DASH':'RUN OVER')+'</div>'+(best?'<div class="small" style="color:#ffe27a;font-size:15px">NEW BEST!</div>':'')+close
+  +'<div class="stat"><span>Distance</span><b>'+meters+' m</b></div><div class="stat"><span>Score</span><b>'+score+'</b></div><div class="stat"><span>Best'+(g.mode==='daily'?' today':'')+'</span><b>'+(g.mode==='daily'?save.dly.best:save.endless+' m')+'</b></div><div class="stat"><span>Shards</span><b>+'+earn+' ◆</b></div><div class="stat"><span>Perks / Fevers</span><b>'+g.npk+' / '+g.fevers+'</b></div><div class="stat"><span>Realm reached</span><b>'+g.re.n+'</b></div>'+note+tail
+  +'<button class="btn big" data-a="retry">RUN AGAIN</button><button class="btn" data-a="title">MENU</button></div>';
+ }
+ checkAch();persist();
+ const fin=()=>{if(g._end)scrChoice();else show(html,'ov')};
+ scn.length?runScenes(scn,fin):fin();
+}
+function checkAch(){for(const a of ACH){if(save.ach[a[0]])continue;let ok=false;try{ok=a[4](save)}catch(e){}if(ok){save.ach[a[0]]=1;save.shards+=a[3];toast('🏆 '+a[1]+' <span style="color:#7ff6ff">+'+a[3]+' ◆</span>')}}}
+
+/* ---------- RENDER ---------- */
+const TSF=()=>1+((save.set.ts||1)-1)*.7;
+function T2(s,x,y,sz,col,al,w){sz=Math.round(sz*(1+((save.set.ts||1)-1)*.7));cx.font=(w||800)+' '+sz+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';cx.textAlign=al||'center';cx.lineWidth=Math.max(2,sz/6);cx.strokeStyle='rgba(0,0,0,.55)';cx.lineJoin='round';cx.strokeText(s,x,y);cx.fillStyle=col;cx.fillText(s,x,y)}
+function scenery(g,Wu,Hu,y0,mix,pal){
+ const d=g.d,hz=y0-BAND/2;
+ if(mix<.999){
+  for(let k=0;k<2;k++){const par=.1+.12*k;cx.fillStyle=pal.hill;cx.globalAlpha=(1-mix)*(k?.5:.85);cx.beginPath();cx.moveTo(-5,hz);for(let x=-5;x<=Wu+25;x+=20){const wx=x+d*par;cx.lineTo(x,hz-26-k*34-24*Math.sin(wx*.011+k*2)-12*Math.sin(wx*.029+k))}cx.lineTo(Wu+25,hz);cx.closePath();cx.fill()}
+  cx.fillStyle='#fff';cx.globalAlpha=(1-mix)*.35;const cw=Wu+320;for(let i=0;i<6;i++){const x=(((i*260-d*.07)%cw)+cw)%cw-160,y=(i%2?Hu*.16:Hu*.86)+(i%3)*18;cx.beginPath();cx.ellipse(x,y,70,17,0,0,6.3);cx.ellipse(x+34,y-9,40,15,0,0,6.3);cx.fill()}
+ }
+ if(mix>.001){cx.fillStyle=pal.cave;
+  for(let k=0;k<2;k++){cx.globalAlpha=mix*(k?.55:.95);const par=.1+.14*k,sp=k?120:84;const off=-((d*par)%sp)-sp;
+   for(let x=off;x<Wu+sp;x+=sp){const id=Math.floor((x+d*par)/sp),h=60+((id*7919)%100)*(k?.7:1.3);cx.beginPath();cx.moveTo(x,-2);cx.lineTo(x+sp*.9,-2);cx.lineTo(x+sp*.45,h);cx.fill();cx.beginPath();cx.moveTo(x,Hu+2);cx.lineTo(x+sp*.9,Hu+2);cx.lineTo(x+sp*.45,Hu-h*.8);cx.fill()}}}
+ cx.globalAlpha=1}
+function ambient(g,Wu,Hu,t){const a=AMB[g.re.amb];if(!a)return;cx.fillStyle=a.c;cx.strokeStyle=a.c;cx.globalAlpha=a.a;
+ for(let i=0;i<26;i++){const x=(((i*137.5-g.d*a.p)%Wu)+Wu)%Wu,y=(((i*89.3+t*a.vy)%Hu)+Hu)%Hu;
+  if(a.sh==='l'){cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-(g.re.amb==='rain'?3:0),y+(a.vy>0?10:-10)*a.s);cx.stroke()}
+  else{cx.beginPath();cx.arc(x,y,a.s*(.5+(i%3)*.35),0,6.3);cx.fill()}}
+ cx.globalAlpha=1}
+function drawHaz(q,sx,al,g,pal,yT,yB,t){
+ const base=q.lane===0?yT:yB,dir=q.lane===0?-1:1;cx.globalAlpha=al;
+ if(q.t==='spike'){const n=Math.max(1,Math.round(q.w/24)),sw=q.w/n;cx.fillStyle=pal.haz;cx.strokeStyle=pal.hz2;cx.lineWidth=1.4;cx.beginPath();for(let k=0;k<n;k++){const x=sx+k*sw;cx.moveTo(x,base);cx.lineTo(x+sw/2,base+dir*SPK);cx.lineTo(x+sw,base)}cx.fill();cx.stroke()}
+ else if(q.t==='block'&&ENEMY[g.re.en]){cx.save();cx.translate(sx+q.w/2,base);cx.scale(1,-dir);cx.globalAlpha=al;ENEMY[g.re.en](q.w,pal,t,q);cx.restore()}
+ else if(q.t==='block'){cx.fillStyle=pal.haz;cx.fillRect(sx,Math.min(base,base+dir*BLK),q.w,BLK);cx.fillStyle=pal.hz2;cx.globalAlpha=al*.7;cx.fillRect(sx,dir<0?base-BLK:base+BLK-6,q.w,6);cx.globalAlpha=al*.3;cx.fillStyle='#000';for(let x=sx+4;x<sx+q.w-6;x+=14)cx.fillRect(x,Math.min(base,base+dir*BLK)+8,6,BLK-20)}
+ else if(q.t==='pit'){const y2=base-dir*30,ym=Math.min(base,y2);cx.fillStyle='#08030f';cx.fillRect(sx,ym,q.w,30);cx.strokeStyle=pal.haz;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(sx,base);cx.lineTo(sx,y2);cx.lineTo(sx+q.w,y2);cx.lineTo(sx+q.w,base);cx.stroke();cx.fillStyle=pal.haz;cx.globalAlpha=al*.55;for(let x=sx+8;x<sx+q.w-8;x+=16){cx.beginPath();cx.moveTo(x,y2+dir*2);cx.lineTo(x+6,y2+dir*2);cx.lineTo(x+3,y2+dir*9);cx.fill()}}
+ else if(q.t==='saw'){const m=Math.cos((q.x+q.w/2-g.d)*q.k),cy=(yT+yB)/2+(q.lane===0?-1:1)*(BAND/2+8)*m,cxx=sx+q.w/2;cx.globalAlpha=.9;cx.strokeStyle=pal.haz;cx.globalAlpha=.18;cx.lineWidth=2;cx.beginPath();cx.moveTo(cxx,yT-30);cx.lineTo(cxx,yB+30);cx.stroke();cx.globalAlpha=.95;cx.save();cx.translate(cxx,cy);cx.rotate(t*8);cx.fillStyle=pal.haz;cx.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283;cx.lineTo(Math.cos(a)*25,Math.sin(a)*25);cx.lineTo(Math.cos(a+.26)*17,Math.sin(a+.26)*17)}cx.closePath();cx.fill();cx.strokeStyle=pal.hz2;cx.lineWidth=1.5;cx.stroke();cx.fillStyle='#111';cx.beginPath();cx.arc(0,0,6,0,6.3);cx.fill();cx.restore()}
+ cx.globalAlpha=1}
+function drawHero(g,t){
+ const sk=SKINS[save.skin],yT=g.yT,yB=g.yB,e=g.fp<1?g.fp*g.fp*(3-2*g.fp):1,py=lerp(g.flipFrom===0?yT:yB,g.lane===0?yT:yB,e),dW=lerp(g.flipFrom===0?-1:1,g.lane===0?-1:1,e);
+ if(g.inv>0&&Math.floor(t*18)%2===0)return;
+ const run=g.state==='play'?Math.sin(g.d*.09):0;let c1=sk.c1;if(sk.rb)c1='hsl('+((t*120)%360)+',90%,65%)';
+ cx.save();cx.translate(g.px,py);cx.scale(1,-dW);if(g.feverT>0){cx.fillStyle='hsla('+((t*400)%360)+',100%,60%,.35)';cx.beginPath();cx.arc(0,-22,36,0,6.3);cx.fill()}if(g.phase>0)cx.globalAlpha=.55;
+ cx.fillStyle=sk.c2;cx.fillRect(-9,-9,6,9-Math.max(0,run)*5);cx.fillRect(3,-9,6,9-Math.max(0,-run)*5);
+ cx.fillStyle=c1;cx.beginPath();cx.roundRect?cx.roundRect(-14,-38,28,31,10):cx.rect(-14,-38,28,31);cx.fill();
+ cx.fillStyle='rgba(255,255,255,.35)';cx.fillRect(-9,-33,6,8);
+ cx.strokeStyle=sk.c2;cx.lineWidth=2;cx.beginPath();cx.moveTo(-3,-38);cx.lineTo(-6,-46);cx.stroke();cx.fillStyle=sk.c2;cx.beginPath();cx.arc(-6,-47,3.2,0,6.3);cx.fill();
+ cx.fillStyle='#fff';cx.beginPath();cx.arc(2,-25,5,0,6.3);cx.arc(11,-25,5,0,6.3);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(3.8,-25,2.5,0,6.3);cx.arc(12.8,-25,2.5,0,6.3);cx.fill();
+ if(g.shield){cx.strokeStyle='rgba(127,255,255,.8)';cx.lineWidth=2.5;cx.fillStyle='rgba(127,255,255,.15)';cx.beginPath();cx.arc(0,-22,30,0,6.3);cx.fill();cx.stroke()}
+ cx.restore()}
+function draw(){
+ const g=G||A,t=TT;cx.setTransform(DPR,0,0,DPR,0,0);
+ const Wu=W/S,Hu=H/S,port=H>W,y0=Hu*(port?.47:.5),px=Wu*(port?.2:.24);
+ g.px=px;g.y0=y0;g.yT=y0-BAND/2;g.yB=y0+BAND/2;const yT=g.yT,yB=g.yB;
+ const s=g.flipFrom===0?Math.cos(Math.PI*g.fp):-Math.cos(Math.PI*g.fp),mix=(1-s)/2,pal=g.re.pal,gim=g.re.gim||[];
+ let gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,pal.sk1);gr.addColorStop(1,pal.sk2);cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+ if(mix>.001){cx.globalAlpha=mix;gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,pal.c1);gr.addColorStop(1,pal.c2);cx.fillStyle=gr;cx.fillRect(0,0,W,H);cx.globalAlpha=1}
+ const shk=save.set.fx?g.shake:0;
+ cx.setTransform(DPR*S,0,0,DPR*S,shk?(Math.random()-.5)*shk*14*DPR:0,shk?(Math.random()-.5)*shk*14*DPR:0);
+ scenery(g,Wu,Hu,y0,mix,pal);if(mix<.999)landmarks(g,Wu,y0-BAND/2,mix,pal,t);ambient(g,Wu,Hu,t);
+ // world (flipped)
+ cx.save();cx.translate(0,y0);cx.scale(1,s);cx.translate(0,-y0);
+ gr=cx.createLinearGradient(0,yT,0,yB);gr.addColorStop(0,pal.b1);gr.addColorStop(1,pal.b2);cx.fillStyle=gr;cx.fillRect(-10,yT,Wu+20,BAND);
+ cx.fillStyle=pal.top;cx.fillRect(-10,yT-3,Wu+20,6);cx.fillStyle=pal.inn;cx.fillRect(-10,yB-3,Wu+20,6);
+ cx.fillStyle='rgba(255,255,255,.1)';for(let x=-(g.d%70);x<Wu;x+=70)cx.fillRect(x,yT+14,2,BAND-28);
+ const oth=gim.indexOf('fog')>=0?.1:.4,aF=L=>L===g.lane?lerp(oth,1,g.fp):lerp(1,oth,g.fp);
+ const objs=g.objs;
+ for(let i=g.idx;i<objs.length;i++){const q=objs[i],sx=px+q.x-g.d;if(sx>Wu+60)break;if(sx+q.w<-60)continue;
+  const al=aF(q.lane),base=q.lane===0?yT:yB,dir=q.lane===0?-1:1;
+  if(q.t==='shard'){if(q.got)continue;const cy=base+dir*(26+Math.sin(t*4+q.x*.05)*3);const k=q.gold?1.7:1;cx.globalAlpha=al;cx.fillStyle=q.gold?'#ffd24a':pal.acc;cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(sx,cy-9*k);cx.lineTo(sx+7*k,cy);cx.lineTo(sx,cy+9*k);cx.lineTo(sx-7*k,cy);cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=al*.25;cx.beginPath();cx.arc(sx,cy,14*k,0,6.3);cx.fill();cx.globalAlpha=1}
+  else if(q.t==='pow'){if(q.got)continue;const cy=base+dir*(28+Math.sin(t*3)*3),col=q.k==='shield'?'#5ef0ff':q.k==='magnet'?'#ff5ad1':q.k==='refill'?'#ffe14a':'#9a8cff';cx.globalAlpha=al;cx.fillStyle=col;cx.beginPath();cx.arc(sx,cy,13,0,6.3);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();cx.fillStyle='#fff';cx.strokeStyle='#fff';cx.lineWidth=2.4;cx.save();cx.translate(sx,cy);
+   if(q.k==='shield'){cx.beginPath();cx.moveTo(0,-8);cx.lineTo(7,-4);cx.lineTo(5,6);cx.lineTo(0,9);cx.lineTo(-5,6);cx.lineTo(-7,-4);cx.closePath();cx.fill()}
+   else if(q.k==='magnet'){cx.beginPath();cx.arc(0,-1,6,0,Math.PI);cx.stroke();cx.fillRect(-8,-8,4,7);cx.fillRect(4,-8,4,7)}
+   else if(q.k==='refill'){cx.beginPath();cx.moveTo(2,-8);cx.lineTo(-4,1);cx.lineTo(0,1);cx.lineTo(-2,8);cx.lineTo(5,-2);cx.lineTo(1,-2);cx.closePath();cx.fill()}
+   else{cx.beginPath();cx.arc(0,0,7,0,6.3);cx.stroke();cx.beginPath();cx.moveTo(0,0);cx.lineTo(0,-5);cx.moveTo(0,0);cx.lineTo(4,2);cx.stroke()}
+   cx.restore();cx.globalAlpha=1}
+  else if(q.t==='frag'){if(q.got)continue;drawFrag(sx,base,dir,al,t,pal)}
+  else if(q.t==='pad'){cx.globalAlpha=al;const col=q.trap?'#ff4a2a':'#27f3ff';cx.fillStyle=col;cx.fillRect(sx,dir<0?base-6:base,q.w,6);cx.strokeStyle=col;cx.lineWidth=2.5;for(let k=0;k<3;k++){const xx=sx+8+k*13;cx.beginPath();cx.moveTo(xx,base+dir*10);cx.lineTo(xx+6,base+dir*17);cx.lineTo(xx+12,base+dir*10);cx.stroke()}cx.globalAlpha=1}
+  else if(q.t==='decoy'){const fl=.2+.22*Math.sin(t*15+q.x);drawHaz({t:q.dt,lane:q.lane,x:q.x,w:q.w},sx,al*fl,g,pal,yT,yB,t)}
+  else if(HAZ[q.t]){drawHaz(q,sx,q.t==='saw'?.92:al,g,pal,yT,yB,t)}
+  if(q.tn&&!q.got&&q.t!=='shard'&&q.t!=='frag'){cx.globalAlpha=al*.75;cx.strokeStyle='#ff9af0';cx.lineWidth=2;cx.setLineDash([4,4]);cx.strokeRect(sx-3,dir<0?base-BLK-6:base,(q.w||24)+6,BLK+6);cx.setLineDash([]);cx.globalAlpha=1}
+ }
+ if(g.D&&px+g.D-g.d<Wu+40){const fx=px+g.D-g.d;for(let k=0;k<14;k++){cx.fillStyle=k%2?'#fff':'#111';cx.fillRect(fx,yT-70+k*((BAND+140)/14),12,(BAND+140)/14)}cx.fillStyle='#ffd24a';cx.fillRect(fx-2,yT-76,16,6);cx.fillRect(fx-2,yB+64,16,6)}
+ if(g.bestX>0){const bx=px+g.bestX-g.d;if(bx>-20&&bx<Wu+20){cx.strokeStyle='#ffd24a';cx.globalAlpha=.85;cx.lineWidth=3;cx.setLineDash([8,6]);cx.beginPath();cx.moveTo(bx,yT-90);cx.lineTo(bx,yB+90);cx.stroke();cx.setLineDash([]);cx.globalAlpha=1}}
+ drawHero(g,t);
+ cx.restore();
+ if(g.nd&&(g.nd.kind==='boss'||g.nd.kind==='mini')&&g.state!=='dead')drawBoss(g,Wu,t);
+ // dark gimmick
+ if(gim.indexOf('dark')>=0&&G){cx.setTransform(DPR,0,0,DPR,0,0);const rg=cx.createRadialGradient(px*S,y0*S,170*S,px*S,y0*S,440*S);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.95)');cx.fillStyle=rg;cx.fillRect(0,0,W,H);cx.setTransform(DPR*S,0,0,DPR*S,0,0)}
+ // particles
+ for(const p of g.parts){cx.globalAlpha=clamp(p.l/p.m,0,1);cx.fillStyle=p.c;cx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s)}cx.globalAlpha=1;
+ // screen overlays + hud
+ cx.setTransform(DPR,0,0,DPR,0,0);
+ if(g.flash>0&&save.set.fx){cx.globalAlpha=Math.min(.6,g.flash);cx.fillStyle=g.flashC||'#fff';cx.fillRect(0,0,W,H);cx.globalAlpha=1}
+ if(G&&G.feverT>0&&save.set.fx){cx.globalAlpha=.09+.06*Math.sin(TT*14);cx.fillStyle=Math.sin(TT*7)>0?'#ff3df0':'#27f3ff';cx.fillRect(0,0,W,H);cx.globalAlpha=1}
+ if(G)hud(G);else attractText();
+}
+/* ---------- LANDMARKS & ENEMIES ---------- */
+const LAND={
+windmill(x,y,s,p,t){cx.fillStyle=p.b1;cx.beginPath();cx.moveTo(x-18*s,y);cx.lineTo(x-10*s,y-80*s);cx.lineTo(x+10*s,y-80*s);cx.lineTo(x+18*s,y);cx.fill();cx.save();cx.translate(x,y-84*s);cx.rotate(t*.5);cx.fillStyle=p.sk2;for(let k=0;k<4;k++){cx.rotate(1.5708);cx.fillRect(-4*s,0,8*s,56*s)}cx.restore()},
+dunes(x,y,s,p){cx.fillStyle=p.top;cx.beginPath();cx.arc(x,y-60*s,46*s,0,6.3);cx.fill();cx.fillStyle=p.hill;cx.beginPath();cx.ellipse(x,y,150*s,34*s,0,Math.PI,0);cx.fill()},
+iceberg(x,y,s,p){cx.fillStyle=p.top;cx.beginPath();cx.moveTo(x-70*s,y);cx.lineTo(x-14*s,y-112*s);cx.lineTo(x+16*s,y-70*s);cx.lineTo(x+54*s,y-100*s);cx.lineTo(x+92*s,y);cx.fill()},
+skyline(x,y,s,p,t){for(let k=0;k<6;k++){const h=(50+((k*37)%70))*s,xx=x-100*s+k*34*s;cx.fillStyle=p.hill;cx.fillRect(xx,y-h,28*s,h);cx.fillStyle=p.top;for(let r=0;r<h/(14*s)-1;r++)if((r+k)%3)cx.fillRect(xx+6*s,y-h+6*s+r*14*s,6*s,6*s);cx.fillRect(xx,y-h,28*s,2*s)}},
+cogs(x,y,s,p,t){cx.save();cx.translate(x,y-30*s);cx.rotate(t*.2);cx.fillStyle=p.top;cx.beginPath();cx.arc(0,0,48*s,0,6.3);cx.fill();for(let k=0;k<12;k++){cx.rotate(.5236);cx.fillRect(-6*s,-62*s,12*s,16*s)}cx.fillStyle=p.sk1;cx.beginPath();cx.arc(0,0,18*s,0,6.3);cx.fill();cx.restore()},
+shrooms(x,y,s,p){for(let k=0;k<2;k++){const xx=x+k*70*s,h=(70+k*40)*s;cx.fillStyle=p.b1;cx.fillRect(xx-6*s,y-h,12*s,h);cx.fillStyle=p.top;cx.beginPath();cx.ellipse(xx,y-h,(34+k*14)*s,(22+k*8)*s,0,Math.PI,0);cx.fill();cx.fillStyle=p.inn;for(let q=0;q<3;q++){cx.beginPath();cx.arc(xx-14*s+q*14*s,y-h-8*s,3*s,0,6.3);cx.fill()}}},
+spire(x,y,s,p,t){cx.fillStyle=p.hill;cx.beginPath();cx.moveTo(x-30*s,y);cx.lineTo(x-6*s,y-170*s);cx.lineTo(x+6*s,y-170*s);cx.lineTo(x+30*s,y);cx.fill();if(Math.sin(t*2.3)>.8){cx.strokeStyle=p.inn;cx.lineWidth=3*s;cx.beginPath();cx.moveTo(x,y-170*s);cx.lineTo(x+14*s,y-200*s);cx.lineTo(x-4*s,y-215*s);cx.lineTo(x+18*s,y-250*s);cx.stroke()}},
+deadtree(x,y,s,p){cx.strokeStyle=p.b1;cx.lineCap='round';cx.lineWidth=7*s;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+4*s,y-70*s);cx.stroke();cx.lineWidth=4*s;cx.beginPath();cx.moveTo(x+4*s,y-50*s);cx.lineTo(x+40*s,y-88*s);cx.moveTo(x+3*s,y-62*s);cx.lineTo(x-34*s,y-96*s);cx.moveTo(x+4*s,y-70*s);cx.lineTo(x+10*s,y-110*s);cx.stroke()},
+crystals(x,y,s,p,t){for(let k=0;k<3;k++){const xx=x+k*46*s,yy=y-80*s-k*14*s+Math.sin(t*1.3+k)*6*s;cx.fillStyle=p.top;cx.strokeStyle=p.acc;cx.lineWidth=2;cx.beginPath();cx.moveTo(xx,yy-26*s);cx.lineTo(xx+12*s,yy);cx.lineTo(xx,yy+26*s);cx.lineTo(xx-12*s,yy);cx.closePath();cx.fill();cx.stroke()}},
+books(x,y,s,p){const cs=[p.b1,p.top,p.inn];for(let k=0;k<12;k++){cx.fillStyle=cs[k%3];const w=(54-(k%4)*6)*s;cx.fillRect(x-w/2+((k*5)%9)*s,y-(k+1)*13*s,w,12*s)}},
+ruins(x,y,s,p){cx.fillStyle=p.hill;for(let k=0;k<3;k++){const h=(60+((k*29)%40))*s;cx.fillRect(x+k*34*s,y-h,14*s,h)}cx.strokeStyle=p.hill;cx.lineWidth=8*s;cx.beginPath();cx.arc(x+17*s,y-70*s,18*s,Math.PI,0);cx.stroke()},
+terraces(x,y,s,p,t){for(let k=0;k<4;k++){cx.fillStyle=k%2?p.hill:p.b1;cx.fillRect(x-80*s+k*18*s,y-(k+1)*20*s,(160-k*36)*s,20*s)}cx.fillStyle=p.top;cx.beginPath();cx.arc(x,y-112*s+Math.sin(t*.5)*3,24*s,Math.PI,0);cx.fill();cx.strokeStyle=p.top;cx.lineWidth=2*s;for(let k=0;k<7;k++){const a=Math.PI+k*Math.PI/6;cx.beginPath();cx.moveTo(x+Math.cos(a)*30*s,y-112*s+Math.sin(a)*30*s);cx.lineTo(x+Math.cos(a)*42*s,y-112*s+Math.sin(a)*42*s);cx.stroke()}},
+canyon(x,y,s,p){cx.fillStyle=p.hill;cx.fillRect(x-70*s,y-130*s,36*s,130*s);cx.fillRect(x+34*s,y-100*s,40*s,100*s);cx.fillStyle=p.b1;cx.fillRect(x-70*s,y-130*s,36*s,10*s);cx.fillRect(x+34*s,y-100*s,40*s,10*s);cx.strokeStyle=p.hill;cx.lineWidth=10*s;cx.beginPath();cx.arc(x,y-60*s,34*s,Math.PI*1.08,Math.PI*1.92);cx.stroke()},
+lighthouse(x,y,s,p,t){cx.fillStyle=p.top;cx.beginPath();cx.moveTo(x-16*s,y);cx.lineTo(x-9*s,y-120*s);cx.lineTo(x+9*s,y-120*s);cx.lineTo(x+16*s,y);cx.fill();cx.fillStyle=p.haz;cx.fillRect(x-13*s,y-70*s,26*s,12*s);cx.fillRect(x-11*s,y-100*s,22*s,10*s);cx.fillStyle=p.inn;cx.fillRect(x-9*s,y-134*s,18*s,14*s);const a=.5+.5*Math.sin(t*.9);cx.globalAlpha*=.4*a+.1;cx.beginPath();cx.moveTo(x,y-127*s);cx.lineTo(x+170*s,y-160*s);cx.lineTo(x+170*s,y-90*s);cx.fill()},
+rings(x,y,s,p,t){cx.strokeStyle=p.acc;for(let k=0;k<4;k++){cx.lineWidth=2*s;cx.beginPath();cx.ellipse(x,y-90*s,(30+k*22+Math.sin(t+k)*4)*s,(12+k*8)*s,0,0,6.3);cx.stroke()}}};
+function landmarks(g,Wu,hz,mix,pal,t){const f=LAND[g.re.land];if(!f)return;cx.globalAlpha=(1-mix)*.5;const cyc=820,sc=1;
+ for(let k=-1;k<3;k++){const x=((((k*cyc-g.d*.06)%(cyc*3))+cyc*3)%(cyc*3))-cyc*.6;if(x>Wu+160)continue;f(x,hz-10,sc,pal,t)}cx.globalAlpha=1}
+function eyes(x,y,sp,t){cx.fillStyle='#fff';cx.beginPath();cx.arc(x-sp,y,3.6,0,6.3);cx.arc(x+sp,y,3.6,0,6.3);cx.fill();cx.fillStyle='#111';cx.beginPath();cx.arc(x-sp+1,y+.5,1.8,0,6.3);cx.arc(x+sp+1,y+.5,1.8,0,6.3);cx.fill()}
+const ENEMY={
+thorn(w,p,t){cx.fillStyle='#2f7a3a';cx.beginPath();cx.ellipse(0,-19,w/2,20,0,0,6.3);cx.fill();cx.fillStyle=p.haz;for(let x=-w/2+6;x<w/2-3;x+=11){cx.beginPath();cx.moveTo(x-4,-26);cx.lineTo(x,-48-((x*7)&7));cx.lineTo(x+4,-26);cx.fill()}eyes(0,-20,6,t)},
+scarab(w,p,t){cx.fillStyle=p.haz;cx.beginPath();cx.ellipse(0,-20,w/2,22,0,Math.PI,0);cx.fill();cx.fillRect(-w/2,-20,w,6);cx.strokeStyle=p.hz2;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(0,-42);cx.lineTo(0,-14);cx.stroke();cx.fillStyle=p.hz2;cx.beginPath();cx.arc(-w/4,-26,3,0,6.3);cx.arc(w/4,-26,3,0,6.3);cx.fill();cx.strokeStyle=p.haz;cx.lineWidth=2.5;for(let k=-1;k<=1;k+=2){cx.beginPath();cx.moveTo(k*w/3,-8);cx.lineTo(k*(w/2+5),0);cx.moveTo(k*4,-46);cx.lineTo(k*10,-54);cx.stroke()}},
+icicle(w,p,t){cx.fillStyle='#bff6ff';cx.strokeStyle=p.acc;cx.lineWidth=1.5;for(let k=0;k<3;k++){const xx=-w/3+k*w/3,h=36+((k*17)%3)*8;cx.beginPath();cx.moveTo(xx-9,0);cx.lineTo(xx,-h-8);cx.lineTo(xx+9,0);cx.closePath();cx.fill();cx.stroke()}eyes(0,-14,5,t)},
+glitch(w,p,t){const j=Math.floor(t*14);for(let k=0;k<3;k++){cx.fillStyle=k===0?'#ff3df0':k===1?'#27f3ff':p.haz;cx.globalAlpha*=k===2?1:.7;const o=k===2?0:((j*13+k*7)%9)-4;cx.fillRect(-w/2+o,-46+(k===2?0:o),w,42)}cx.globalAlpha=1;cx.fillStyle='#000';for(let r=0;r<5;r++){cx.fillRect(-w/2+((j+r*5)%7),-42+r*8,w*.45,3)}},
+cogcrab(w,p,t){cx.save();cx.translate(0,-22);cx.rotate(Math.sin(t*3)*.15);cx.fillStyle=p.haz;cx.beginPath();cx.arc(0,0,Math.min(w/2,19),0,6.3);cx.fill();for(let k=0;k<10;k++){cx.rotate(.628);cx.fillRect(-3,-25,6,8)}cx.restore();cx.strokeStyle=p.hz2;cx.lineWidth=3;cx.beginPath();cx.arc(-w/2,-20,10,.5,3.6);cx.arc(w/2,-20,10,-.5,2.6,true);cx.stroke();eyes(0,-26,5,t)},
+puffcap(w,p,t){cx.fillStyle=p.hz2;cx.fillRect(-5,-24,10,24);cx.fillStyle=p.haz;cx.beginPath();cx.ellipse(0,-24,w/2+3,24,0,Math.PI,0);cx.fill();cx.fillStyle=p.hz2;for(let k=0;k<3;k++){cx.beginPath();cx.arc(-w/4+k*w/4,-34+(k%2)*6,3.5,0,6.3);cx.fill()}eyes(0,-20,5,t);cx.globalAlpha*=.5;cx.fillStyle=p.hz2;for(let k=0;k<3;k++){cx.beginPath();cx.arc(-8+k*8,-52-((t*30+k*9)%12),2,0,6.3);cx.fill()}},
+zapwisp(w,p,t){const g=cx.createRadialGradient(0,-26,2,0,-26,26);g.addColorStop(0,'#fff');g.addColorStop(.4,p.hz2);g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,-26,26,0,6.3);cx.fill();cx.strokeStyle=p.haz;cx.lineWidth=2.5;cx.beginPath();for(let k=0;k<5;k++){const a=k*1.257+t*3,r=26+Math.sin(t*20+k)*6;cx.moveTo(0,-26);cx.lineTo(Math.cos(a)*r*.5,-26+Math.sin(a)*r*.5);cx.lineTo(Math.cos(a)*r,-26+Math.sin(a)*r)}cx.stroke();eyes(0,-27,4,t)},
+reedgrim(w,p,t){cx.strokeStyle='#4a6a2a';cx.lineWidth=3;cx.lineCap='round';for(let k=0;k<5;k++){const xx=-w/2+4+k*(w-8)/4,sw=Math.sin(t*2+k)*4;cx.beginPath();cx.moveTo(xx,0);cx.lineTo(xx+sw,-44-(k%2)*8);cx.stroke();cx.fillStyle=p.haz;cx.fillRect(xx+sw-2,-54-(k%2)*8,4,10)}cx.fillStyle=p.hz2;cx.beginPath();cx.arc(-5,-24,3,0,6.3);cx.arc(5,-24,3,0,6.3);cx.fill()},
+shardling(w,p,t){cx.fillStyle=p.haz;cx.strokeStyle=p.hz2;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(-w/2,0);cx.lineTo(-w/3,-30);cx.lineTo(0,-50);cx.lineTo(w/3,-34);cx.lineTo(w/2,0);cx.closePath();cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.moveTo(-w/3,-30);cx.lineTo(0,-50);cx.lineTo(0,-8);cx.closePath();cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(4,-24,3.5,0,6.3);cx.fill()},
+inkblot(w,p,t){cx.fillStyle=p.haz;cx.beginPath();cx.moveTo(-w/2,0);cx.bezierCurveTo(-w/2-4,-30,-w/4,-52,0,-44);cx.bezierCurveTo(w/4,-54,w/2+4,-28,w/2,0);cx.closePath();cx.fill();cx.fillRect(-w/3,-4,5,6+Math.sin(t*3)*3);cx.fillRect(w/5,-4,5,5+Math.sin(t*3+2)*3);eyes(0,-26,6,t)},
+knight(w,p,t){cx.fillStyle='#9a9aa8';cx.fillRect(-w/2+4,-30,w-8,30);cx.fillStyle='#b4b4c4';cx.beginPath();cx.arc(0,-36,13,Math.PI,0);cx.fillRect(-13,-36,26,12);cx.fill();cx.fillStyle='#000';cx.fillRect(-9,-34,18,4);cx.fillStyle=p.haz;cx.beginPath();cx.moveTo(0,-49);cx.lineTo(10,-60);cx.lineTo(5,-44);cx.fill();cx.fillStyle=p.acc;cx.beginPath();cx.moveTo(w/2-2,-26);cx.lineTo(w/2+10,-22);cx.lineTo(w/2+2,-6);cx.lineTo(w/2-6,-14);cx.closePath();cx.fill()},
+wiltwasp(w,p,t){cx.fillStyle=p.haz;cx.beginPath();cx.ellipse(0,-22,w/2,16,0,0,6.3);cx.fill();cx.fillStyle='#222';for(let k=-1;k<=1;k++)cx.fillRect(k*9-2,-34,4,24);cx.fillStyle=p.hz2;cx.globalAlpha*=.7;cx.beginPath();cx.ellipse(-w/3,-42+Math.sin(t*40)*3,12,6,.5,0,6.3);cx.ellipse(w/3,-42-Math.sin(t*40)*3,12,6,-.5,0,6.3);cx.fill();cx.globalAlpha=1;cx.fillStyle=p.hz2;cx.beginPath();cx.moveTo(-3,-8);cx.lineTo(0,2);cx.lineTo(3,-8);cx.fill();eyes(0,-24,6,t)},
+echoling(w,p,t){cx.strokeStyle=p.haz;cx.lineWidth=3;for(let k=0;k<3;k++){cx.globalAlpha*=.75;cx.beginPath();cx.ellipse(0,-24,w/2-2+k*5+Math.sin(t*5-k)*2,16+k*6,0,0,6.3);cx.stroke()}cx.globalAlpha=1;cx.fillStyle=p.hz2;cx.beginPath();cx.arc(0,-24,7,0,6.3);cx.fill();eyes(0,-24,3,t)},
+gullgrim(w,p,t){cx.fillStyle='#f0f0f0';cx.beginPath();cx.ellipse(0,-20,w/2,15,0,0,6.3);cx.fill();cx.strokeStyle='#f0f0f0';cx.lineWidth=5;cx.lineCap='round';const fl=Math.sin(t*10)*10;cx.beginPath();cx.moveTo(-6,-26);cx.lineTo(-w/2-8,-44+fl);cx.moveTo(6,-26);cx.lineTo(w/2+8,-44-fl);cx.stroke();cx.fillStyle=p.haz;cx.beginPath();cx.moveTo(w/2-4,-22);cx.lineTo(w/2+10,-18);cx.lineTo(w/2-4,-14);cx.fill();eyes(-2,-26,5,t)},
+voidmaw(w,p,t){cx.fillStyle='#05000c';cx.beginPath();cx.ellipse(0,-22,w/2,24,0,0,6.3);cx.fill();cx.strokeStyle=p.acc;cx.lineWidth=2;cx.stroke();cx.fillStyle=p.inn;cx.beginPath();cx.ellipse(0,-22,w/4,10+Math.sin(t*4)*3,0,0,6.3);cx.fill();cx.fillStyle='#fff';for(let k=0;k<8;k++){const a=k*.785;cx.beginPath();cx.moveTo(Math.cos(a)*w/2.4,-22+Math.sin(a)*19);cx.lineTo(Math.cos(a+.2)*w/4.5,-22+Math.sin(a+.2)*9);cx.lineTo(Math.cos(a-.2)*w/4.5,-22+Math.sin(a-.2)*9);cx.fill()}}};
+function drawFrag(sx,base,dir,al,t,pal){const cy=base+dir*(32+Math.sin(t*3)*4);cx.globalAlpha=al*.35;cx.fillStyle='#fff';cx.beginPath();cx.arc(sx,cy,22+Math.sin(t*5)*3,0,6.3);cx.fill();cx.globalAlpha=al;cx.fillStyle='#ffe27a';cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();for(let k=0;k<8;k++){const a=k*.785+t,r=k%2?6:13;cx.lineTo(sx+Math.cos(a)*r,cy+Math.sin(a)*r)}cx.closePath();cx.fill();cx.stroke();cx.globalAlpha=1}
+function bossInfo(g){const nd=g.nd;if(nd.kind==='mini')return optInfo(nd);return ISL[g.rI].boss}
+function drawBoss(g,Wu,t){const b=bossInfo(g),mini=g.nd.kind==='mini';const bx=Wu*.8,by=g.y0-(mini?120:150)+Math.sin(t*1.7)*9,sh=g.bossRoar>0?(Math.random()-.5)*8:0;
+ cx.globalAlpha=.9;cx.font=(mini?70:100)+'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';cx.textAlign='center';cx.fillStyle='#fff';cx.fillText(b.e,bx+sh,by+sh);cx.globalAlpha=1;
+ if(g.taunt&&g.taunt.t>0){cx.globalAlpha=clamp(g.taunt.t,0,1);const w=Math.min(Wu*.5,260);cx.fillStyle='rgba(0,0,0,.6)';cx.fillRect(bx-w-30,by-90,w,52);T2(g.taunt.s.length>44?g.taunt.s.slice(0,44)+'…':g.taunt.s,bx-30-w/2,by-60,12,'#ffd0d8','center',700);cx.globalAlpha=1}}
+function readyText(g,cy,u){const nd=g.nd,I=ISL[g.rI];let L=[],tag='';
+ const rule={F:'Rule: no hits. One heart, no revives.',G:'Rule: collect 65% of the shards.',S:'Rule: the island runs 17% faster.',I:'Rule: every flip costs more energy.'};
+ if(nd.kind==='lvl'&&nd.j===0)L=I.intro;
+ else if(nd.kind==='lvl')L=[I.sub,'Enemy: '+I.enN,I.enD];
+ else if(nd.kind==='boss'){L=[I.boss.n,I.boss.d];tag='GUARDIAN RUN'}
+ else if(nd.kind==='sec'){L=[I.secN,'The island, turned inside out.','Harder. Longer. Worth it.'];tag='SECRET LEVEL'}
+ else if(nd.kind==='mini'){const o=optInfo(nd);L=[o.n+' '+o.e,'An optional mini boss. Harder than the route.','Clear it for a big reward.'];tag='MINI BOSS'}
+ else if(nd.kind==='quest'){const o=optInfo(nd);L=[o.n,o.t,rule[o.ty]];tag='SIDE QUEST'}
+ else{L=[STORY.bonusN[I.bonus],STORY.bonusD[I.bonus]];tag='BONUS STAGE'}
+ if(g.turnHint)L=L.concat([]);
+ T2(I.n+'  '+nodeLabel(g.n),W/2,cy+38*u,28*u,g.re.pal.acc);
+ if(tag)T2(tag,W/2,cy+62*u,15*u,'#ffd24a');
+ L.forEach((l,i)=>T2(l.length>58?l.slice(0,56)+'…':l,W/2,cy+(tag?88:70)*u+i*20*u,13*u,'#fff','center',600))}
+
+function attractText(){if(!A.lock)return;const re=A.re;cx.globalAlpha=.9;T2(re.n,W/2,H-24-SAT*0,13,'#fff','center',700);cx.globalAlpha=1}
+function hud(g){
+ const u=Math.max(.8,Math.min(W,H)/400),m=14,top=m+SAT;
+ // pops
+ for(const p of g.pops){cx.globalAlpha=clamp(p.l*2,0,1);T2(p.t,p.x*S,p.y*S,(p.b?26:20)*u,p.c)}cx.globalAlpha=1;
+ // hearts
+ for(let i=0;i<g.maxH;i++)T2('♥',m+10*u+i*24*u*TSF(),top+18*u,22*u,i<g.hearts?'#ff4a6a':'rgba(255,255,255,.22)');
+ if(g.shield)T2('⬡',m+10*u+g.maxH*24*u*TSF(),top+17*u,22*u,'#7ff6ff');
+ // shards
+ T2(g.shards+' ◆',W-64,top+20*u,18*u,'#7dffea','right');
+ // progress / score
+ const bw=Math.min(W*.4,240*u),bx=W/2-bw/2,by=top+6*u;
+ if(g.mode==='level'){cx.fillStyle='rgba(0,0,0,.4)';cx.fillRect(bx,by,bw,10*u);cx.fillStyle=g.re.pal.acc;cx.fillRect(bx,by,bw*clamp(g.d/g.D,0,1),10*u);T2(g.re.n+' '+nodeLabel(g.n),W/2,by+28*u,13*u,'#fff','center',700);const bsy=g.nd.kind==='boss'||g.nd.kind==='mini';if(bsy){const hp=1-clamp(g.d/g.D,0,1);cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(bx,by+36*u,bw,8*u);cx.fillStyle='#ff4a6a';cx.fillRect(bx,by+36*u,bw*hp,8*u);T2(bossInfo(g).n,W/2,by+58*u,11*u,'#ffd0d8','center',700)}if(g.fragGot)T2('◈ '+g.fragGot,W/2,by+(bsy?76:46)*u,14*u,'#ffe27a')}
+ else{T2(Math.floor(g.d/10)+' m',W/2,top+20*u,22*u,'#fff');T2('score '+(Math.floor(g.d/10)+g.bonus),W/2,top+40*u,12*u,'rgba(255,255,255,.8)','center',700)}
+ if(g.mult>1)T2('x'+g.mult,W/2,top+(g.mode==='level'?((g.nd.kind==='boss'||g.nd.kind==='mini')?96:62):62)*u+(g.fragGot?14*u:0),20*u,'#ffe27a');
+ if(g.banner){cx.globalAlpha=clamp(g.banner.t,0,1);T2(g.banner.txt.toUpperCase(),W/2,H*.3,34*u,g.re.pal.acc);T2(g.banner.sub,W/2,H*.3+26*u,15*u,'#fff','center',700);cx.globalAlpha=1}
+ // meter
+ const mw=Math.min(W*.8,420),mx=W/2-mw/2,my=H-46-8*u,mh=16*u,r=g.meter/g.mm,ok=g.meter>=g.cost;
+ cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(mx,my,mw,mh);
+ const gm=cx.createLinearGradient(mx,0,mx+mw,0);gm.addColorStop(0,ok?'#27f3ff':'#ff3df0');gm.addColorStop(1,ok?'#7affc8':'#ff8ad8');cx.fillStyle=gm;cx.fillRect(mx,my,mw*clamp(r,0,1),mh);
+ cx.fillStyle='rgba(0,0,0,.55)';for(let k=g.cost;k<g.mm;k+=g.cost)cx.fillRect(mx+mw*k/g.mm-1,my,2,mh);
+ cx.strokeStyle=g.deny>0?'#ff2f4a':'rgba(255,255,255,.55)';cx.lineWidth=g.deny>0?3:1.5;cx.strokeRect(mx,my,mw,mh);
+ T2('FLIP',mx+mw/2,my-6,11*u,'rgba(255,255,255,.85)','center',700);
+ if(g.magT>0)T2('MAGNET '+Math.ceil(g.magT),mx,my-6,11*u,'#ff5ad1','left',700);if(g.slowT>0)T2('SLOW '+Math.ceil(g.slowT),mx+mw,my-6,11*u,'#9a8cff','right',700);
+ // fever bar, perks, best
+ const fy=my-26*u,fr=g.feverT>0?g.feverT/g.feverDur:g.fev/100;
+ cx.fillStyle='rgba(0,0,0,.5)';cx.fillRect(mx,fy,mw,7*u);
+ const fg=cx.createLinearGradient(mx,0,mx+mw,0);fg.addColorStop(0,'#ffd24a');fg.addColorStop(1,'#ff3df0');cx.fillStyle=g.feverT>0?'hsl('+((TT*400)%360)+',100%,60%)':fg;cx.fillRect(mx,fy,mw*clamp(fr,0,1),7*u);
+ T2(g.feverT>0?'FEVER!':'FEVER',mx+mw,fy-3*u,10*u,g.feverT>0?'#fff':'#ffd24a','right',800);
+ let pi=0;for(const k in g.pk){const p=PERKS.find(x=>x.id===k);if(!p)continue;T2(p.i+(g.pk[k]>1?g.pk[k]:''),m+10*u+pi*28*u*TSF(),top+48*u*TSF(),15*u,'#fff');pi++}
+ if(g.revives>0)T2('2ND WIND x'+g.revives,mx+mw/2,my+mh+15*u,10*u,'#7ff6ff','center',700);
+ if(g.bestX>0){const bx=(g.px+g.bestX-g.d)*S;if(bx>10&&bx<W-10)T2('BEST '+Math.floor(g.bestX/10)+'m',bx,(g.y0-BAND/2-100)*S,12*u,'#ffd24a')}
+ // hints / ready
+ if(g.state==='ready'){
+  cx.fillStyle='rgba(0,0,0,.45)';cx.fillRect(0,H*.16,W,H*.3);const cy=H*.16;
+  if(g.mode==='level'){readyText(g,cy,u)}
+  else{T2(g.mode==='daily'?'DAILY DASH':'ENDLESS',W/2,cy+40*u,30*u,'#7ff6ff');T2('How far can you flip?',W/2,cy+68*u,15*u,'#fff','center',600);if(g.mode==='daily')T2(ymd()+' · same course for everyone',W/2,cy+90*u,13*u,'rgba(255,255,255,.8)','center',600)}
+  cx.globalAlpha=.6+.4*Math.sin(TT*5);T2('TAP TO START',W/2,H*.62,26*u,'#fff');cx.globalAlpha=1}
+ if(g.state==='play'&&g.hintT>0&&g.mode==='level'){cx.globalAlpha=clamp(g.hintT,0,1);T2(g.n===0?'TAP anywhere to FLIP inside-out':'Flip energy refills slowly — spend it wisely',W/2,H*.2,17*u,'#fff','center',700);cx.globalAlpha=1}
+}
+
+/* ---------- UI ---------- */
+function show(h,cls){ui.innerHTML=h?'<div class="scr '+(cls||'')+'">'+h+'</div>':''}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+/* ---------- STORY SCENES ---------- */
+let SCN=null,scnT=null;
+const PIP_SVG='<svg viewBox="0 0 64 64" width="64" height="64"><rect x="12" y="14" width="40" height="38" rx="14" fill="#5ef0ff"/><circle cx="26" cy="30" r="6" fill="#fff"/><circle cx="42" cy="30" r="6" fill="#fff"/><circle cx="28" cy="31" r="3" fill="#111"/><circle cx="44" cy="31" r="3" fill="#111"/><path d="M32 14 L28 5" stroke="#0b7a8a" stroke-width="3"/><circle cx="27" cy="4" r="3.5" fill="#0b7a8a"/><path d="M32 47 l-6 -6 a3.5 3.5 0 0 1 6 -4 a3.5 3.5 0 0 1 6 4z" fill="#ff4a6a" stroke="#fff" stroke-width="1" stroke-dasharray="2 2"/></svg>';
+const MOTE_SVG='<svg viewBox="0 0 64 64" width="64" height="64"><defs><radialGradient id="mg"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe27a"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="34" r="30" fill="url(#mg)"/><path d="M32 10 q5 8 0 14 q-5 -6 0 -14z" fill="#ffb84a"/><circle cx="26" cy="34" r="3" fill="#442"/><circle cx="38" cy="34" r="3" fill="#442"/><path d="M27 42 q5 4 10 0" stroke="#442" stroke-width="2" fill="none"/></svg>';
+const ODILE_SVG='<svg viewBox="0 0 64 64" width="64" height="64"><path d="M8 60 Q10 14 32 8 Q54 14 56 60z" fill="#3a1a5a"/><circle cx="32" cy="32" r="14" fill="#f0d8e8"/><path d="M22 32 q4 -3 8 0 M34 32 q4 -3 8 0" stroke="#3a1a5a" stroke-width="2" fill="none"/><path d="M28 40 q4 2 8 0" stroke="#a04a7a" stroke-width="2" fill="none"/><path d="M50 14 L58 50" stroke="#dfe8ff" stroke-width="2.5"/><path d="M58 50 q-8 6 -14 2" stroke="#ff4a6a" stroke-width="2" fill="none"/></svg>';
+function spkr(sp,I){
+ if(sp==='p')return{n:'PIP',c:'#5ef0ff',p:PIP_SVG};
+ if(sp==='m')return{n:'MOTE',c:'#ffe27a',p:MOTE_SVG};
+ if(sp==='o')return{n:'ODILE',c:'#ff9af0',p:ODILE_SVG};
+ if(sp==='k')return{n:I.keeper.n.toUpperCase(),c:I.keeper.c,p:'<div class="em">'+I.keeper.e+'</div>'};
+ if(sp==='b')return{n:I.boss.n.toUpperCase(),c:'#ff5a7a',p:'<div class="em">'+I.boss.e+'</div>'};
+ if(sp==='w')return{n:'A LETTER FROM WREN',c:'#ffd24a',p:'<div class="em">✉️</div>'};
+ return{n:'',c:'#aab',p:''}}
+function scnParse(s,I){const k=s.indexOf('|');return{sp:s.slice(0,k),tx:s.slice(k+1).replace(/\{k\}/g,I?I.keeper.n:'')}}
+function playScene(lines,cb,I){clearInterval(scnT);SCN={L:lines.map(s=>scnParse(s,I)),i:-1,cb,I,done:1,full:'',pos:0,fxWait:0};musicOff();scnNext()}
+function scnNext(){clearInterval(scnT);const S=SCN;if(!S)return;S.fxWait=0;S.i++;if(S.i>=S.L.length){endScene();return}
+ const l=S.L[S.i];
+ if(l.sp==='fx'){cv.style.transition='filter .6s';cv.style.filter='invert(1) hue-rotate(180deg)';S.fxWait=1;sfx('realm');scnT=setTimeout(scnNext,1300);return}
+ S.full=l.tx;S.pos=0;S.done=0;scnRender(l);
+ scnT=setInterval(()=>{S.pos+=2;const el=document.getElementById('stx');if(el)el.textContent=S.full.slice(0,S.pos);if(S.pos>=S.full.length){S.done=1;clearInterval(scnT);const a=document.getElementById('sarrow');if(a)a.style.opacity=1}},22)}
+function scnRender(l){const m=spkr(l.sp,SCN.I);
+ show('<div class="tap" data-a="snext"></div><button class="skipb" data-a="sskip">SKIP ▸▸</button><div class="dlg'+(l.sp==='n'?' nar':'')+'" style="--c:'+m.c+'">'+(m.p?'<div class="pt">'+m.p+'</div>':'')+'<div class="dx">'+(m.n?'<div class="dn">'+m.n+'</div>':'')+'<div class="dt" id="stx"></div></div><span id="sarrow" class="arw">▼</span></div>','sc')}
+function scnTap(){const S=SCN;if(!S||S.fxWait)return;if(!S.done){clearInterval(scnT);S.pos=S.full.length;S.done=1;const el=document.getElementById('stx');if(el)el.textContent=S.full;const a=document.getElementById('sarrow');if(a)a.style.opacity=1}else scnNext()}
+function endScene(){clearInterval(scnT);cv.style.filter='none';const cb=SCN&&SCN.cb;SCN=null;ui.innerHTML='';cb&&cb()}
+function runScenes(list,done){let k=0;const nx=()=>{if(k>=list.length){done&&done();return}const s=list[k++];save.seen[s.f]=1;persist();playScene(s.l,nx,s.I)};nx()}
+function storyHooks(g){const nd=g.nd,i=nd.i,I=ISL[i],L=[],last=ISL.length-1;
+ if(nd.kind==='lvl'&&nd.j===11&&!save.seen['mid'+i])L.push({f:'mid'+i,l:I.story.mid,I});
+ if(nd.kind==='boss'&&!save.seen['post'+i]){L.push({f:'post'+i,l:I.story.post,I});
+  if(save.relic.own.indexOf(i)<0){save.relic.own.push(i);if(save.relic.eq.length<relicSlots())save.relic.eq.push(i);setTimeout(()=>toast('✨ Relic gained: '+I.relic.n),500)}
+  if(i<last)setTimeout(()=>toast('🏝️ Unlocked: '+ISL[i+1].n),1200);else{L.push({f:'seam',l:STORY.seam,I});g._end=1}}
+ if(nd.kind==='sec'&&!save.seen['sec'+i]){L.push({f:'sec'+i,l:I.sec,I});if(save.skins.indexOf(10+i)<0){save.skins.push(10+i);setTimeout(()=>toast('🎨 Secret skin: '+SKINS[10+i].n),500)}}
+ if((nd.kind==='mini'||nd.kind==='quest')&&!save.seen['opt'+g.n]){save.seen['opt'+g.n]=1;const rw=nd.kind==='mini'?100:120;save.shards+=rw;setTimeout(()=>toast('🎁 Optional reward +'+rw+' ◆'),700)}
+ if(optDone(i)&&!save.mast[i]){save.mast[i]=1;save.shards+=300;setTimeout(()=>toast('✦ MASTERY: '+I.n+' · relic empowered +300 ◆'),1000);
+  L.push({f:'mast'+i,l:['n|Every optional road on '+I.n+' is walked. The island hums like a held note.','k|You went the long way, Pip. The long way is where the good things hide.','m|Your relic feels heavier. In the good way.'],I})}
+ return L}
+function startNode(id){const nd=nodeInfo(id),I=ISL[nd.i],L=[];
+ if(nd.kind==='boss'&&!save.seen['pre'+nd.i])L.push({f:'pre'+nd.i,l:I.story.pre,I});
+ if(nd.kind==='bon'&&!save.seen['bon'+nd.i])L.push({f:'bon'+nd.i,l:STORY.bonus[I.bonus],I});
+ A.lock=I;L.length?runScenes(L,()=>startRun('level',id)):startRun('level',id)}
+function scrChoice(){A.lock=ISL[ISL.length-1];show('<div class="in"><div class="big2" style="font-size:26px">THE SEAM</div><div class="small" style="font-size:14px;opacity:.85">Odile holds the needle. The whole archipelago waits.<br>You can always come back and choose again.</div><button class="btn big" data-a="endA">CLOSE THE SEAM</button><button class="btn big" data-a="endB" style="background:linear-gradient(90deg,#ffd24a,#ff3df0)">LEAVE IT OPEN</button></div>','ov')}
+function doEnding(c){const lines=c==='A'?STORY.endA:STORY.endB;playScene(lines,()=>{const first=!save.end;save.end|=(c==='A'?1:2);if(first)save.shards+=500;persist();checkAch();scrTheEnd(c,first)},ISL[ISL.length-1])}
+function scrTheEnd(c,first){A.lock=ISL[ISL.length-1];show('<div class="in"><div class="big2">'+(c==='B'?'THE END':'THE END...?')+'</div><div class="small" style="font-size:14px;opacity:.85">'+(c==='B'?'The seam is open. Everyone came home.':'The islands sleep. Something small still glows.')+'</div>'+(first?'<div class="stat"><span>Story complete</span><b>+500 ◆</b></div>':'')+'<div class="small">Thank you for turning the world inside out.</div><button class="btn big" data-a="realms">BACK TO THE ISLANDS</button></div>','ov')}
+/* ---------- SCREENS ---------- */
+function scrRealms(){A.lock=null;
+ let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>THE ARCHIPELAGO</h2><span class="wal">★ '+totalStars()+'</span></div><div class="in" style="margin-top:0"><div class="small">Turn every island inside out. Defeat each Guardian to reach the next.</div>';
+ ISL.forEach((I,i)=>{const lock=!islandUnlocked(i),done=islandCleared(i),p=I.pal;
+  const bg=done?'linear-gradient(100deg,'+p.c2+','+p.c1+')':'linear-gradient(100deg,rgba(8,4,20,.62),rgba(8,4,20,.35)),linear-gradient(100deg,'+p.sk1+','+p.sk2+')';
+  h+='<button class="card" data-a="realm" data-r="'+i+'" style="--c:'+p.acc+';background:'+bg+(i%2?';margin-left:18px;width:calc(100% - 18px)':';margin-right:18px;width:calc(100% - 18px)')+'" '+(lock?'disabled':'')+'><div style="font-size:28px">'+(lock?'🔒':I.keeper.e)+'</div><div><div class="nm">'+(i+1)+'. '+I.n+'</div><div class="sb">'+(lock?'Defeat the Guardian of '+ISL[i-1].n:(done?'⟲ turned inside out · ':'')+I.sub)+'</div></div><div class="rt">'+(lock?'':'★ '+islandStars(i)+'/96<br>◈ '+fragCount(i)+'/3'+(save.mast[i]?' ✦':''))+'</div></button>'});
+ show(h+'</div>','top')}
+function scrLevels(i){const I=ISL[i];A.lock=I;
+ if(!save.seen['in'+i]){runScenes([{f:'in'+i,l:I.story.in,I}],()=>scrLevels(i));return}
+ const fc=fragCount(i),hs=save.seen,b=i*NPI;
+ let h='<div class="hdr"><button class="back" data-a="realms">‹ MAP</button><h2 style="color:'+I.pal.acc+'">'+I.n.toUpperCase()+'</h2><span class="wal">◆ '+save.shards+'</span></div><div class="in" style="margin-top:0"><div class="small">'+I.keeper.e+' '+I.keeper.n+' · '+I.sub+(islandCleared(i)?' · ⟲ inside out':'')+(save.mast[i]?' · ✦ MASTERED':'')+'</div>'
+ +'<button class="btn" data-a="hard" data-r="'+i+'" style="font-size:14px;'+(hardMode?'border-color:#ffd24a;background:rgba(255,210,74,.2)':'')+'">HARD MODE: '+(hardMode?'ON · faster, x2 shards, ♛ crown':'OFF')+'</button><div class="grid">';
+ for(let j=0;j<NLV;j++){const id=b+j,lock=!nodeUnlocked(id);h+='<button class="lv'+(FRAG_AT.indexOf(j)>=0&&!save.frag[i+'-'+FRAG_AT.indexOf(j)]?' fr':'')+'" data-a="lvl" data-n="'+id+'" '+(lock?'disabled':'')+'>'+(j+1)+'<small>'+(lock?'🔒':stars(save.stars[id]||0)+(save.crown[id]?' ♛':''))+'</small></button>'}
+ h+='</div><div class="small" style="font-size:13px">Memory Fragments: '+'◈'.repeat(fc)+'◇'.repeat(3-fc)+' · hidden in levels 8, 15 and 22 (marked ◈)</div>';
+ const sp=(id,ic,name,sub,col)=>'<button class="card" data-a="lvl" data-n="'+id+'" style="--c:'+col+'" '+(nodeUnlocked(id)?'':'disabled')+'><div style="font-size:26px">'+(nodeUnlocked(id)?ic:'🔒')+'</div><div><div class="nm">'+name+'</div><div class="sb">'+sub+'</div></div><div class="rt">'+stars(save.stars[id]||0)+'</div></button>';
+ h+=sp(b+BO,I.boss.e,'Guardian: '+(hs['pre'+i]||nodeUnlocked(b+BO)?I.boss.n:'???'),nodeUnlocked(b+BO)?I.boss.d:'Clear all 24 levels',I.pal.haz)
+  +sp(b+BN,'✦','Bonus: '+STORY.bonusN[I.bonus],nodeUnlocked(b+BN)?STORY.bonusD[I.bonus]:'Defeat the Guardian','#7affc8')
+  +'<div class="small" style="font-size:14px;margin-top:6px;color:#ffe27a">OPTIONAL ROUTE · harder · '+optCount(i)+'/6 done'+(save.mast[i]?' · ✦ MASTERY':' · finish all 6 for MASTERY (empowers this relic)')+'</div>';
+ for(let m=0;m<2;m++){const id=b+MI+m,o=optInfo(nodeInfo(id));h+=sp(id,o.e,'Mini Boss: '+o.n,nodeUnlocked(id)?'+100 ◆ first clear':'Clear level '+(MINI_AT[m]+1),'#ff8a4a')}
+ for(let q=0;q<3;q++){const id=b+QU+q,o=optInfo(nodeInfo(id));h+=sp(id,{F:'🎯',G:'🧺',S:'⚡',I:'🧊'}[o.ty],'Quest: '+o.n,nodeUnlocked(id)?o.t:'Clear level '+(QUEST_AT[q]+1),'#7ff6ff')}
+ h+=sp(b+SE,'🗝️','Secret: '+(fc>=3?I.secN:'???'),fc>=3?'The island, inside out. Harder.':'Find all 3 Memory Fragments ('+fc+'/3)','#ffe27a');
+ if(i===NISL-1&&islandCleared(i))h+='<button class="btn" data-a="seamrev">↺ Revisit the Seam</button>';
+ show(h+'<div class="small">★ clear · ★★ 70% shards · ★★★ no damage</div></div>','top')}
+function scrRelics(){A.lock=null;const cap=relicSlots();
+ let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>RELICS</h2><span class="wal">'+save.relic.eq.length+'/'+cap+' equipped</span></div><div class="in" style="margin-top:0"><div class="small">Each Guardian leaves a relic. Equipped relics grant a free perk every run. Slot 3 unlocks at player level 8.</div>';
+ ISL.forEach((I,i)=>{const own=save.relic.own.indexOf(i)>=0,eq=save.relic.eq.indexOf(i)>=0;
+  h+='<div class="up"><div style="font-size:30px">'+(own?I.keeper.e:'❔')+'</div><div class="t"><b>'+(own?I.relic.n+(save.mast[i]?' ✦':''):'???')+'</b><div>'+(own?I.relic.d+(save.mast[i]?' (x2, Mastery)':''):'Defeat the Guardian of '+I.n)+'</div></div><button data-a="relic" data-i="'+i+'" '+(!own||(!eq&&save.relic.eq.length>=cap)?'disabled':'')+'>'+(eq?'EQUIPPED':own?'EQUIP':'🔒')+'</button></div>'});
+ show(h+'</div>','top')}
+function scrCodex(){A.lock=null;let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>JOURNAL</h2><span class="wal">◈ '+fragTotal()+'/36</span></div><div class="in" style="margin-top:0"><div class="small">Everything you have found in the archipelago.</div>';
+ ISL.forEach((I,i)=>{const seen=save.seen['in'+i],boss=save.seen['pre'+i]||islandCleared(i);
+  h+='<div class="cx" style="--c:'+I.pal.acc+'"><b>'+(i+1)+'. '+(seen||islandUnlocked(i)?I.n:'???')+'</b>'
+  +'<div class="cl">'+(seen?I.keeper.e+' <u>'+I.keeper.n+'</u> — '+I.keeper.d:'❔ ???')+'</div>'
+  +'<div class="cl">'+(boss?I.boss.e+' <u>'+I.boss.n+'</u> — '+I.boss.d:'❔ Guardian: ???')+'</div>'
+  +'<div class="cl">'+(seen?'⚠ <u>'+I.enN+'</u> — '+I.enD:'⚠ ???')+'</div>';
+  for(let k=0;k<3;k++)h+='<div class="cl fr">'+(save.frag[i+'-'+k]?'◈ '+I.frags[k]:'◇ ???')+'</div>';
+  h+='</div>'});
+ show(h+'</div>','top')}
+
+function scrTitle(){applyTS();G=null;A.lock=null;pb.style.display='none';tb.style.display='none';musicOff();ensureMissions();
+ const dd=ymd(),li=lvlInfo(save.xp),free=save.wheel.last!==dd,cl=claimable();
+ show('<div class="in"><div class="logo">INSIDE<br>OUT<small>ISLAND</small></div><div class="tag">TAP TO FLIP YOUR WORLD</div><div class="wal">◆ '+save.shards+' &nbsp;·&nbsp; ★ '+totalStars()+'/'+NSTAR+' &nbsp;·&nbsp; Lv '+li.l+'</div><div class="xpb"><i style="width:'+Math.floor(li.cur/li.need*100)+'%"></i></div>'
+ +'<button class="btn big" data-a="realms">▶ PLAY</button><button class="btn" data-a="endless">∞ ENDLESS <em>best '+save.endless+' m</em></button><button class="btn" data-a="daily">★ DAILY DASH <em>'+(save.dly.date===dd?'best '+save.dly.best:'new today!')+'</em></button>'
+ +'<div class="row"><button data-a="shop">UPGRADES</button><button data-a="skins">SKINS</button><button data-a="relics">RELICS</button></div>'
+ +'<div class="row"><button data-a="missions">MISSIONS'+(cl?' <b class="bd">!</b>':'')+'</button><button data-a="wheel">WHEEL'+(free?' <b class="bd">FREE</b>':'')+'</button><button data-a="codex">JOURNAL</button></div>'
+ +'<div class="row"><button data-a="ach">TROPHIES</button><button data-a="set">⚙ SETTINGS</button></div></div>')}
+function scrShop(){let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>UPGRADES</h2><span class="wal">◆ '+save.shards+'</span></div><div class="in" style="margin-top:0">';
+ UPS.forEach(u=>{const l=save.up[u.id],mx=u.mx||5,max=l>=mx,c=max?0:u.cost[l];let pips='';for(let i=0;i<mx;i++)pips+='<i class="'+(i<l?'on':'')+'"></i>';h+='<div class="up"><div class="t"><b>'+u.n+'</b><div>'+u.d(l)+'</div><div class="pips">'+pips+'</div></div><button data-a="buy" data-id="'+u.id+'" '+(max||save.shards<c?'disabled':'')+'>'+(max?'MAX':c+' ◆')+'</button></div>'});
+ show(h+'</div>','top')}
+function scrSkins(){let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>SKINS</h2><span class="wal">◆ '+save.shards+'</span></div><div class="in" style="margin-top:0"><div class="small">Every skin has a passive bonus</div><div class="grid2">';
+ SKINS.forEach((s,i)=>{const own=save.skins.indexOf(i)>=0;h+='<button class="sk'+(save.skin===i?' sel':'')+'" data-a="skin" data-i="'+i+'" '+(!own&&(s.sec!=null||save.shards<s.cost)?'disabled':'')+'><span class="dot'+(s.rb?' rb':'')+'" style="'+(s.rb?'':'background:'+s.c1)+'"></span><b>'+s.n+'</b><span style="font-size:11px;opacity:.75">'+s.p+'</span><span>'+(save.skin===i?'EQUIPPED':own?'TAP TO EQUIP':s.sec!=null?'🔒 Secret: '+ISL[s.sec].secN:s.cost+' ◆')+'</span></button>'});
+ show(h+'</div></div>','top')}
+function scrMissions(){ensureMissions();let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>MISSIONS</h2><span class="wal">◆ '+save.shards+'</span></div><div class="in" style="margin-top:0"><div class="small">3 fresh missions every day · finish all 3 for a +100 ◆ bonus</div>';
+ save.mis.list.forEach((m,i)=>{const def=MIS.find(x=>x.id===m.id),done=m.prog>=m.goal,pc=Math.floor(m.prog/m.goal*100);h+='<div class="up"><div class="t"><b>'+def.t.replace('{g}',m.goal)+'</b><div>'+m.prog+' / '+m.goal+' · reward '+m.reward+' ◆</div><div class="pips"><i style="width:100%;height:6px;background:linear-gradient(90deg,#27f3ff '+pc+'%,rgba(255,255,255,.2) '+pc+'%)"></i></div></div><button data-a="claim" data-i="'+i+'" '+(!done||m.claimed?'disabled':'')+'>'+(m.claimed?'DONE':done?'CLAIM':'...')+'</button></div>'});
+ show(h+(save.mis.bonus?'<div class="small" style="color:#ffe27a">All missions done today! Bonus claimed.</div>':'')+'</div>','top')}
+const WHEEL=[25,50,80,120,200,40,350,750],WW=[22,22,16,12,8,16,3,1],WCOL=['#27f3ff','#ff3df0','#ffd24a','#8be36b','#7a6cff','#ff8a4a','#ff5ad1','#ffffff'];
+let wheelBusy=0,wheelRot=0;
+function scrWheel(msg){
+ const free=save.wheel.last!==ymd(),grad='conic-gradient('+WCOL.map((c,i)=>c+' '+i*45+'deg '+(i+1)*45+'deg').join(',')+')';
+ const labs=WHEEL.map((v,i)=>'<span style="position:absolute;left:50%;top:50%;font-weight:900;font-size:15px;color:#120620;transform:translate(-50%,-50%) rotate('+(i*45+22.5)+'deg) translateY(-92px)">'+v+'</span>').join('');
+ show('<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>PRIZE WHEEL</h2><span class="wal">◆ '+save.shards+'</span></div><div class="in" style="margin-top:0"><div style="position:relative;width:250px;height:250px;margin:18px 0"><div style="position:absolute;left:50%;top:-16px;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #fff"></div><div id="wheel" style="position:absolute;inset:0;border-radius:50%;background:'+grad+';border:4px solid #fff;box-shadow:0 0 30px rgba(255,61,240,.5);transform:rotate('+wheelRot+'deg)">'+labs+'</div></div><div class="stat" style="max-width:300px"><span>'+(msg||'Spin for shards!')+'</span></div><button class="btn big" data-a="spin" '+(wheelBusy||(!free&&save.shards<120)?'disabled':'')+'>'+(free?'FREE SPIN':'SPIN · 120 ◆')+'</button><div class="small">One free spin every day · jackpot is 750 ◆</div></div>','top')}
+function spin(){if(wheelBusy)return;const free=save.wheel.last!==ymd();if(!free&&save.shards<120)return;if(free)save.wheel.last=ymd();else save.shards-=120;
+ let t=0;for(const w of WW)t+=w;let r=Math.random()*t,idx=0;for(let i=0;i<WW.length;i++){r-=WW[i];if(r<=0){idx=i;break}}
+ wheelBusy=1;persist();const el=$('#wheel'),target=wheelRot-(wheelRot%360)+360*6+(360-(idx+.5)*45);
+ if(el){el.style.transition='transform 3.6s cubic-bezier(.12,.7,.1,1)';el.style.transform='rotate('+target+'deg)'}
+ const btn=ui.querySelector('[data-a=spin]');if(btn)btn.disabled=true;
+ setTimeout(()=>{wheelRot=target%360;wheelBusy=0;save.shards+=WHEEL[idx];save.st.spins++;checkAch();persist();sfx(WHEEL[idx]>=200?'win':'pow');if(ui.querySelector('#wheel'))scrWheel('You won '+WHEEL[idx]+' ◆!')},3700)}
+
+function scrAch(){let n=0;for(const a of ACH)if(save.ach[a[0]])n++;let h='<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>TROPHIES</h2><span class="wal">'+n+'/'+ACH.length+'</span></div><div class="in" style="margin-top:0">';
+ ACH.forEach(a=>{const on=save.ach[a[0]];h+='<div class="ac'+(on?' on':'')+'"><div class="ic">'+(on?'🏆':'🔒')+'</div><div><b>'+a[1]+'</b><span>'+a[2]+' · +'+a[3]+' ◆</span></div></div>'});
+ show(h+'</div>','top')}
+let resetArm=0;
+function applyTS(){document.documentElement.style.setProperty('--ts',save.set.ts||1)}
+function scrSet(){const t=(k,l)=>'<div class="tg"><span>'+l+'</span><button class="'+(save.set[k]?'on':'')+'" data-a="tg" data-k="'+k+'">'+(save.set[k]?'ON':'OFF')+'</button></div>';
+ show('<div class="hdr"><button class="back" data-a="title">‹ BACK</button><h2>SETTINGS</h2><span></span></div><div class="in" style="margin-top:0">'+t('sfx','Sound effects')+t('music','Music')+t('vib','Vibration')+t('fx','Screen shake & flashes')+'<div class="tg"><span>Text size</span><span style="display:flex;gap:6px">'+[[1,'A',14],[1.25,'A',19],[1.5,'A',25]].map(o=>'<button class="'+((save.set.ts||1)===o[0]?'on':'')+'" data-a="tsz" data-v="'+o[0]+'" style="min-width:46px;padding:6px;font-size:'+o[2]+'px">'+o[1]+'</button>').join('')+'</span></div>'+'<button class="btn" data-a="reset" style="margin-top:14px">'+(resetArm?'TAP AGAIN TO ERASE EVERYTHING':'RESET PROGRESS')+'</button><div class="small">Inside Out Island · progress saves on this device</div></div>','top')}
+function act(a,d){
+ sfx('ui');
+ switch(a){
+  case 'title':scrTitle();break;case 'missions':scrMissions();break;case 'wheel':scrWheel();break;case 'spin':spin();break;
+  case 'claim':{const m=save.mis.list[+d.i];if(m&&m.prog>=m.goal&&!m.claimed){m.claimed=1;save.shards+=m.reward;sfx('pow');if(save.mis.list.every(x=>x.claimed)&&!save.mis.bonus){save.mis.bonus=1;save.shards+=100;toast('\ud83c\udf81 All missions done: +100 \u25c6')}checkAch();persist()}scrMissions();break}
+  case 'perk':{if(G&&G.state==='draft'){applyPerk(d.id);G.state='play';G.inv=Math.max(G.inv,1.2);ui.innerHTML=''}break}
+  case 'hard':hardMode=!hardMode;scrLevels(+d.r);break;case 'realms':if(!save.seen.prologue){runScenes([{f:'prologue',l:STORY.prologue,I:null}],scrRealms)}else scrRealms();break;
+  case 'snext':scnTap();break;case 'sskip':if(SCN){const cb=SCN.cb;SCN.L=[];SCN.i=0;scnNext()}break;
+  case 'relics':scrRelics();break;case 'codex':scrCodex();break;
+  case 'relic':{const i=+d.i,k=save.relic.eq.indexOf(i);if(k>=0)save.relic.eq.splice(k,1);else if(save.relic.own.indexOf(i)>=0&&save.relic.eq.length<relicSlots())save.relic.eq.push(i);persist();scrRelics();break}
+  case 'seamrev':scrChoice();break;case 'endA':doEnding('A');break;case 'endB':doEnding('B');break;
+  case 'realm':scrLevels(+d.r);break;
+  case 'levels':scrLevels(+d.r);G=null;pb.style.display='none';tb.style.display='none';break;
+  case 'lvl':startNode(+d.n);break;
+  case 'endless':startRun('endless');break;case 'daily':startRun('daily');break;
+  case 'shop':scrShop();break;case 'skins':scrSkins();break;case 'ach':scrAch();break;case 'set':resetArm=0;scrSet();break;
+  case 'buy':{const u=UPS.find(x=>x.id===d.id),l=save.up[u.id];if(l<upMax(u.id)&&save.shards>=u.cost[l]){save.shards-=u.cost[l];save.up[u.id]++;save.st.bought++;checkAch();persist();sfx('pow')}scrShop();break}
+  case 'skin':{const i=+d.i,s=SKINS[i];if(save.skins.indexOf(i)<0){if(save.shards>=s.cost){save.shards-=s.cost;save.skins.push(i);save.skin=i;sfx('pow');checkAch()}}else save.skin=i;persist();scrSkins();break}
+  case 'tsz':save.set.ts=+d.v||1;applyTS();persist();scrSet();break;
+  case 'tg':save.set[d.k]=save.set[d.k]?0:1;if(d.k==='music'&&!save.set.music)musicOff();persist();scrSet();break;
+  case 'reset':if(!resetArm){resetArm=1;scrSet();setTimeout(()=>{resetArm=0},3000)}else{save=defSave();persist();resetArm=0;scrTitle()}break;
+  case 'resume':resume();break;
+  case 'restart':case 'retry':startRun(lastStart.mode,lastStart.n);break;
+  case 'next':{const nx=nextNode(lastStart.n);if(nx!=null)startNode(nx);break}
+  case 'quit':{const r=G&&G.mode==='level'?G.rI:-1;G=null;pb.style.display='none';tb.style.display='none';musicOff();r>=0?scrLevels(r):scrTitle();break}
+ }
+}
+ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;audioInit();act(b.dataset.a,b.dataset)});
+tb.addEventListener('click',e=>{e.stopPropagation();audioInit();turnNow()});
+tb.addEventListener('pointerdown',e=>e.stopPropagation());
+pb.addEventListener('click',e=>{e.stopPropagation();audioInit();pause()});
+window.addEventListener('pointerdown',e=>{if(e.target.closest('.scr')||e.target.closest('#pauseBtn')||e.target.closest('#turnBtn'))return;audioInit();input()});
+window.addEventListener('keydown',e=>{if(e.code==='KeyT'||e.code==='ShiftLeft'){turnNow()}else if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();audioInit();input()}else if(e.code==='Escape'||e.code==='KeyP'){if(G&&G.state==='pause')resume();else pause()}});
+window.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('blur',()=>pause());
+
+/* ---------- INIT ---------- */
+function dailyBonus(){const today=ymd();if(save.dl.last===today)return;const y=new Date();y.setDate(y.getDate()-1);save.dl.streak=save.dl.last===ymd(y)?Math.min(7,save.dl.streak+1):1;save.dl.last=today;const b=15+10*save.dl.streak;save.shards+=b;persist();setTimeout(()=>toast('🎁 Daily login: +'+b+' ◆ (day '+save.dl.streak+' streak)'),600)}
+dailyBonus();scrTitle();
+let last=performance.now();
+function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;TT=now/1000;if(G)update(dt);else updA(dt);draw();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+window.__game={get G(){return G},startRun,startNode,act,input,ISL,OPT,nodeUnlocked,nodeInfo,buildLevel,levelCfg,turnNow,addTurn,save:()=>save,step:dt=>{if(G)update(dt)},ensure:()=>{if(G)ensureGen()}};
+})();
+</script>
+</body>
+</html>
